@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Keep the side panel footer (N2NS Lab · Docs) pinned to the bottom when the content is shorter than the panel.
+- Scroll the side panel content area when it is taller than the panel, and keep the panel the height of the window at every UI zoom level.
+
 ## [1.3.1] - 2026-11-04
 
 ### Fixed
