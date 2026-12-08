@@ -98,7 +98,7 @@ export function ModalHost() {
           return;
         }
         if (
-          ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.hostname) ||
+          ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && (!parsed.hostname || /[\s%]/.test(parsed.hostname))) ||
           (!parsed.hostname && !parsed.pathname)
         ) {
           setError(t('modal_url_invalid'));

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ModalHost } from './ModalHost.tsx';
@@ -141,5 +141,21 @@ describe('ModalHost', () => {
     fireEvent.click(screen.getByText('Save'));
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid URL.');
     expect(useModalStore.getState().active).not.toBeNull();
+
+    // Chromium Blink percent-encodes spaces in hostnames instead of throwing in new URL().
+    const RealURL = globalThis.URL;
+    vi.stubGlobal('URL', class BlinkLikeURL {
+      protocol = 'https:';
+      hostname = 'bad%20url';
+      pathname = '/';
+    });
+    try {
+      fireEvent.change(screen.getByLabelText('URL'), { target: { value: 'not a url' } });
+      fireEvent.click(screen.getByText('Save'));
+      expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid URL.');
+      expect(useModalStore.getState().active).not.toBeNull();
+    } finally {
+      vi.stubGlobal('URL', RealURL);
+    }
   });
 });
