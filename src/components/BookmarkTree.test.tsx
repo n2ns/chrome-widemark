@@ -35,7 +35,7 @@ beforeEach(() => {
   useSettingsStore.setState({ ...SETTINGS_DEFAULTS, hydrated: true });
   useFolderStylesStore.setState({ styles: [], hydrated: true });
   useBookmarksStore.setState({ tree, recent: [], expandedFolderIds: new Set(), loaded: true });
-  useUiStore.setState({ view: 'main', searchQuery: '', focusedNodeId: null, revealedRootId: null, revealTargetId: null });
+  useUiStore.setState({ view: 'main', searchQuery: '', recentExpanded: false, focusedNodeId: null, revealedRootId: null, revealTargetId: null });
 
   vi.stubGlobal('chrome', {
     runtime: { getURL: (p: string) => `chrome-extension://id${p}`, lastError: undefined },
@@ -148,7 +148,7 @@ describe('BookmarkTree', () => {
     expect(screen.getByText('GitHub')).toBeInTheDocument();
   });
 
-  it('still renders recent bookmarks when the visible tree is empty', () => {
+  it('renders the Recently Added section collapsed by default even when the visible tree is empty', () => {
     useSettingsStore.setState({ showOtherBookmarks: false, showRecent: true });
     useBookmarksStore.setState({
       tree: [{ id: '0', title: '', syncing: false, children: [{ id: '1', title: 'Bookmarks Bar', syncing: false, children: [] }] }],
@@ -156,8 +156,14 @@ describe('BookmarkTree', () => {
     });
 
     render(<BookmarkTree />);
-    expect(screen.getByText('Recent Link')).toBeInTheDocument();
+    const header = screen.getByText('Recently Added').closest('[role="treeitem"]')!;
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Recent Link')).not.toBeInTheDocument();
     expect(screen.queryByText('No bookmarks in the Bookmarks Bar.')).not.toBeInTheDocument();
+
+    fireEvent.click(header);
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Recent Link')).toBeInTheDocument();
   });
 });
 

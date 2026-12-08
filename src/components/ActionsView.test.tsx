@@ -97,4 +97,74 @@ describe('ActionsView', () => {
     expect(await screen.findByText('Error')).toBeInTheDocument();
     expect(chrome.bookmarks.getTree).toHaveBeenCalledTimes(1);
   });
+
+  it('merges only the confirmed same-named folder groups and skips groups added during confirmation', async () => {
+    const initialTree = [{
+      id: '0',
+      children: [{
+        id: '1',
+        title: 'Bookmarks Bar',
+        children: [
+          { id: 'w1', title: 'Work', index: 0, children: [] },
+          { id: 'w2', title: 'Work', index: 1, children: [] },
+        ],
+      }],
+    }] as unknown as chrome.bookmarks.BookmarkTreeNode[];
+    const treeDuringMerge = [{
+      id: '0',
+      children: [{
+        id: '1',
+        title: 'Bookmarks Bar',
+        children: [
+          { id: 'w1', title: 'Work', index: 0, children: [] },
+          { id: 'w2', title: 'Work', index: 1, children: [] },
+          { id: 'u1', title: 'Unconfirmed', index: 2, children: [] },
+          { id: 'u2', title: 'Unconfirmed', index: 3, children: [] },
+        ],
+      }],
+    }] as unknown as chrome.bookmarks.BookmarkTreeNode[];
+    const emptyMergedTree = [{
+      id: '0',
+      children: [{
+        id: '1',
+        title: 'Bookmarks Bar',
+        children: [
+          { id: 'w1', title: 'Work', index: 0, children: [] },
+          { id: 'u1', title: 'Unconfirmed', index: 2, children: [] },
+          { id: 'u2', title: 'Unconfirmed', index: 3, children: [] },
+        ],
+      }],
+    }] as unknown as chrome.bookmarks.BookmarkTreeNode[];
+
+    const removedIds: string[] = [];
+    let getTreeCall = 0;
+    vi.stubGlobal('chrome', {
+      runtime: { lastError: undefined },
+      bookmarks: {
+        getTree: vi.fn((cb: (t: unknown[]) => void) => {
+          getTreeCall += 1;
+          cb(getTreeCall === 1 ? initialTree : getTreeCall === 2 ? treeDuringMerge : emptyMergedTree);
+        }),
+        getRecent: vi.fn((_count: number, cb: (nodes: unknown[]) => void) => cb([])),
+        getChildren: vi.fn((_id: string, cb: (c: unknown[]) => void) => cb([])),
+        move: vi.fn((_id: string, _dest: object, cb?: () => void) => cb?.()),
+        remove: vi.fn((id: string, cb?: () => void) => {
+          removedIds.push(id);
+          cb?.();
+        }),
+      },
+    });
+
+    render(
+      <>
+        <ActionsView />
+        <ModalHost />
+      </>
+    );
+    fireEvent.click(screen.getByText('Merge Folders'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Merge' }));
+
+    expect(await screen.findByText('Merged 1 folder.')).toBeInTheDocument();
+    expect(removedIds).toEqual(['w2']);
+  });
 });

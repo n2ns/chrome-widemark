@@ -19,6 +19,7 @@ interface BookmarksStore {
   reload: () => Promise<void>;
   hydrateExpanded: () => Promise<void>;
   onBookmarkEvent: () => void;
+  onBookmarkRemoved: (id: string, removeInfo?: { node?: BookmarkNode }) => void;
   beginBatch: () => void;
   endBatch: () => void;
   onImportBegan: () => void;
@@ -79,6 +80,18 @@ export const useBookmarksStore = create<BookmarksStore>((set, get) => ({
   onBookmarkEvent: () => {
     const { batchDepth, isImporting, reload } = get();
     if (batchDepth === 0 && !isImporting) reload();
+  },
+
+  onBookmarkRemoved: (id, removeInfo) => {
+    const removedIds = removeInfo?.node ? gatherFolderIds([removeInfo.node]) : [id];
+    const current = get().expandedFolderIds;
+    if (removedIds.some((removedId) => current.has(removedId))) {
+      const nextIds = new Set(current);
+      for (const removedId of removedIds) nextIds.delete(removedId);
+      set({ expandedFolderIds: nextIds });
+      persistExpanded(nextIds);
+    }
+    get().onBookmarkEvent();
   },
 
   beginBatch: () => set((s) => ({ batchDepth: s.batchDepth + 1 })),

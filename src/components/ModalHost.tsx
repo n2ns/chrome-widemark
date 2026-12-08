@@ -81,13 +81,29 @@ export function ModalHost() {
       return;
     }
     if (fields.includes('url')) {
-      if (nextUrl === '') {
+      if (nextUrl.trim() === '' || /^https?:\/\/$/i.test(nextUrl.trim())) {
         setError(t('modal_url_required'));
         return;
       }
       const bareHostPort = /^(?:localhost|[^\s/:?#]+\.[^\s/:?#]+):\d+(?:[/?#]|$)/i.test(nextUrl);
       if (!unchangedUrl && (bareHostPort || !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(nextUrl))) {
         nextUrl = `https://${nextUrl}`;
+      }
+      if (!unchangedUrl) {
+        let parsed: URL;
+        try {
+          parsed = new URL(nextUrl);
+        } catch {
+          setError(t('modal_url_invalid'));
+          return;
+        }
+        if (
+          ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.hostname) ||
+          (!parsed.hostname && !parsed.pathname)
+        ) {
+          setError(t('modal_url_invalid'));
+          return;
+        }
       }
     }
     submit({ title: nextTitle, url: nextUrl });

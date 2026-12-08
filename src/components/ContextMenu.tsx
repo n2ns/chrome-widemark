@@ -52,6 +52,18 @@ function readBookmarkNode(id: string): Promise<BookmarkNode> {
   });
 }
 
+function runBookmarkCall(invoke: (done: () => void) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    invoke(() => {
+      if (chrome.runtime.lastError) {
+        reject(new Error(chrome.runtime.lastError.message ?? 'Bookmark update failed'));
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+
 function MenuItem({ svg, label, danger, onClick }: { svg: string; label: string; danger?: boolean; onClick: () => void }) {
   return (
     <button type="button" role="menuitem" className={`menu-item${danger ? ' menu-item-danger' : ''}`} onClick={onClick}>
@@ -134,19 +146,37 @@ export function ContextMenu() {
     return operations.tryBeginMutation() ? operations : null;
   };
 
+  const runMenuMutation = async (
+    operations: ReturnType<typeof useOperationsStore.getState>,
+    task: () => Promise<void>
+  ) => {
+    let failed = false;
+    try {
+      await withGlobalBookmarkMutation(task);
+    } catch {
+      failed = true;
+    } finally {
+      operations.finishMutation();
+    }
+    if (failed) {
+      await useModalStore.getState().showInfoDialog({
+        title: t('common_error'),
+        message: t('common_bookmark_error'),
+      });
+    }
+  };
+
   const addBookmark = async () => {
     close();
     const data = (await openModal({ title: t('context_add_bookmark'), mode: 'input', showFields: ['title', 'url'], fieldsVal: { title: '', url: 'https://' } })) as ModalData | false;
     if (!data) return;
     const operations = beginMutation();
     if (!operations) return;
-    void withGlobalBookmarkMutation(async () => {
+    await runMenuMutation(operations, async () => {
       const latestTarget = await readBookmarkNode(target.id);
       const parentId = latestTarget.url ? latestTarget.parentId || '1' : latestTarget.id;
-      await new Promise<void>((resolve) => {
-        chrome.bookmarks.create({ parentId, title: data.title, url: data.url }, () => resolve());
-      });
-    }).catch(() => undefined).finally(() => operations.finishMutation());
+      await runBookmarkCall((done) => chrome.bookmarks.create({ parentId, title: data.title, url: data.url }, done));
+    });
   };
 
   const addFolder = async () => {
@@ -155,13 +185,11 @@ export function ContextMenu() {
     if (!data) return;
     const operations = beginMutation();
     if (!operations) return;
-    void withGlobalBookmarkMutation(async () => {
+    await runMenuMutation(operations, async () => {
       const latestTarget = await readBookmarkNode(target.id);
       const parentId = latestTarget.url ? latestTarget.parentId || '1' : latestTarget.id;
-      await new Promise<void>((resolve) => {
-        chrome.bookmarks.create({ parentId, title: data.title }, () => resolve());
-      });
-    }).catch(() => undefined).finally(() => operations.finishMutation());
+      await runBookmarkCall((done) => chrome.bookmarks.create({ parentId, title: data.title }, done));
+    });
   };
 
   const sort = async () => {
@@ -175,30 +203,35 @@ export function ContextMenu() {
     if (!ok) return;
     const operations = beginMutation();
     if (!operations) return;
-    void withGlobalBookmarkMutation(() => new Promise<void>((resolve) => {
+    await runMenuMutation(operations, () => new Promise<void>((resolve, reject) => {
       const store = useBookmarksStore.getState();
       chrome.bookmarks.getChildren(target.id, (children) => {
         if (chrome.runtime.lastError) {
-          resolve();
+          reject(new Error(chrome.runtime.lastError.message ?? 'Unable to load children'));
           return;
         }
         const sorted = computeSortedChildren(children || []);
         store.beginBatch();
         let index = 0;
+        let moveError: Error | null = null;
         const moveNext = () => {
           if (index >= sorted.length) {
             store.endBatch();
-            resolve();
+            if (moveError) reject(moveError);
+            else resolve();
             return;
           }
           chrome.bookmarks.move(sorted[index]!.id, { parentId: target.id, index }, () => {
+            if (chrome.runtime.lastError && !moveError) {
+              moveError = new Error(chrome.runtime.lastError.message ?? 'Move failed');
+            }
             index += 1;
             moveNext();
           });
         };
         moveNext();
       });
-    })).finally(() => operations.finishMutation());
+    }));
   };
 
   const edit = async () => {
@@ -208,21 +241,21 @@ export function ContextMenu() {
       if (!data) return;
       const operations = beginMutation();
       if (!operations) return;
-      void withGlobalBookmarkMutation(() => new Promise<void>((resolve) => {
+      await runMenuMutation(operations, () => runBookmarkCall((done) => {
         chrome.bookmarks.update(target.id, {
           title: data.title,
           ...(data.url !== target.url ? { url: data.url } : {}),
-        }, () => resolve());
-      })).finally(() => operations.finishMutation());
+        }, done);
+      }));
       return;
     }
     const data = (await openModal({ title: t('context_rename_folder'), mode: 'input', showFields: ['title'], fieldsVal: { title: target.title } })) as ModalData | false;
     if (!data) return;
     const operations = beginMutation();
     if (!operations) return;
-    void withGlobalBookmarkMutation(() => new Promise<void>((resolve) => {
-      chrome.bookmarks.update(target.id, { title: data.title }, () => resolve());
-    })).finally(() => operations.finishMutation());
+    await runMenuMutation(operations, () => runBookmarkCall((done) => {
+      chrome.bookmarks.update(target.id, { title: data.title }, done);
+    }));
   };
 
   const del = async () => {
@@ -232,10 +265,10 @@ export function ContextMenu() {
     if (!ok) return;
     const operations = beginMutation();
     if (!operations) return;
-    void withGlobalBookmarkMutation(() => new Promise<void>((resolve) => {
-      if (target.url) chrome.bookmarks.remove(target.id, () => resolve());
-      else chrome.bookmarks.removeTree(target.id, () => resolve());
-    })).finally(() => operations.finishMutation());
+    await runMenuMutation(operations, () => runBookmarkCall((done) => {
+      if (target.url) chrome.bookmarks.remove(target.id, done);
+      else chrome.bookmarks.removeTree(target.id, done);
+    }));
   };
 
   const folderStyle = async () => {

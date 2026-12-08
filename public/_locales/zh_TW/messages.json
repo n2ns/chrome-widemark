@@ -25,6 +25,7 @@
   },
   "common_error": { "message": "錯誤" },
   "common_storage_error": { "message": "無法將變更儲存至 Chrome 儲存空間，請再試一次。" },
+  "common_bookmark_error": { "message": "無法更新 Chrome 書籤，請再試一次。" },
   "common_delete": {
     "message": "刪除"
   },
@@ -489,6 +490,9 @@
   },
   "modal_url_required": {
     "message": "URL 不可留空。"
+  },
+  "modal_url_invalid": {
+    "message": "請輸入有效的 URL。"
   },
   "color_red": {
     "message": "紅色"

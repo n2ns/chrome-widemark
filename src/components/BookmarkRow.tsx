@@ -11,11 +11,21 @@ import type { BookmarkNode } from '../types.ts';
 import type { SearchResult } from '../lib/search.ts';
 import { SearchResultContent } from './SearchResultContent.tsx';
 
-export function BookmarkRow({ node, focusKey = node.id, searchResult }: { node: BookmarkNode; focusKey?: string; searchResult?: SearchResult }) {
+export function BookmarkRow({
+  node,
+  focusKey = node.id,
+  searchResult,
+  dragDisabled = false,
+}: {
+  node: BookmarkNode;
+  focusKey?: string;
+  searchResult?: SearchResult;
+  dragDisabled?: boolean;
+}) {
   const tooltipEnabled = useSettingsStore((s) => s.tooltipEnabled);
   const leftClickAction = useSettingsStore((s) => s.leftClickAction);
   const focused = useUiStore((s) => s.focusedNodeId === focusKey);
-  const drag = useNodeDrag(node);
+  const drag = useNodeDrag(node, !dragDisabled && !searchResult);
   const url = node.url ?? '';
   const iconSrc = getBookmarkIconSrc({ chromeApi: chrome, bookmarkDomain, url });
 

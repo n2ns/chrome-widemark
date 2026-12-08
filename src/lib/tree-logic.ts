@@ -40,6 +40,22 @@ export function gatherFolderIds(nodes: BookmarkNode[], folderIds: string[] = [])
   return folderIds;
 }
 
+export function isSelfOrDescendant(nodes: BookmarkNode[], ancestorId: string, targetId: string): boolean {
+  if (ancestorId === targetId) return true;
+  const findNode = (list: BookmarkNode[], id: string): BookmarkNode | null => {
+    for (const node of list) {
+      if (node.id === id) return node;
+      if (node.children) {
+        const found = findNode(node.children, id);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  const ancestor = findNode(nodes, ancestorId);
+  return Boolean(ancestor?.children && findNode(ancestor.children, targetId));
+}
+
 export function determineDropPosition(y: number, height: number, isFolder: boolean): DropPosition {
   if (isFolder) {
     if (y < height * 0.25) return 'above';

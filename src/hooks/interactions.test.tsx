@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, renderHook } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, renderHook, act } from '@testing-library/react';
 import { BookmarkTree } from '../components/BookmarkTree.tsx';
+import { Toolbar } from '../components/Toolbar.tsx';
 import { useKeyboardNav } from './useKeyboardNav.ts';
+import { handleBookmarkClick } from '../lib/bookmark-click.ts';
 import { flattenVisibleNodes } from '../lib/visible-nodes.ts';
 import { useBookmarksStore } from '../stores/bookmarks.ts';
 import { useSettingsStore, SETTINGS_DEFAULTS } from '../stores/settings.ts';
@@ -116,7 +118,7 @@ describe('keyboard navigation', () => {
     render(<BookmarkTree />);
     renderHook(() => useKeyboardNav());
     const github = screen.getByText('GitHub').closest<HTMLElement>('[role="treeitem"]')!;
-    github.focus();
+    act(() => github.focus());
 
     fireEvent.keyDown(github, { key: 'ArrowDown' });
 
@@ -130,7 +132,7 @@ describe('keyboard navigation', () => {
     render(<BookmarkTree />);
     renderHook(() => useKeyboardNav());
     const work = screen.getByText('Work').closest<HTMLElement>('[role="treeitem"]')!;
-    work.focus();
+    act(() => work.focus());
 
     fireEvent.keyDown(work, { key: 'ArrowRight' });
     const docs = screen.getByText('Docs').closest<HTMLElement>('[role="treeitem"]')!;
@@ -191,7 +193,7 @@ describe('keyboard navigation', () => {
     render(<BookmarkTree />);
     renderHook(() => useKeyboardNav());
     const button = screen.getByRole('button', { name: 'Show in folder: Docs' });
-    button.focus();
+    act(() => button.focus());
     fireEvent.keyDown(button, { key: 'Enter' });
     fireEvent.click(button); // native button activation
     expect(document.activeElement).toHaveAttribute('data-focus-key', 'b2');
@@ -226,7 +228,7 @@ describe('keyboard navigation', () => {
     render(<BookmarkTree />);
     renderHook(() => useKeyboardNav());
     const recent = screen.getByText('Recently Added').closest<HTMLElement>('[role="treeitem"]')!;
-    recent.focus();
+    act(() => recent.focus());
 
     fireEvent.keyDown(recent, { key: 'Enter' });
 
@@ -242,11 +244,14 @@ describe('drag and drop', () => {
 
     const dt = makeDataTransfer();
     fireEvent.dragStart(source, { dataTransfer: dt });
-    fireEvent.drop(targetFolder, { dataTransfer: dt, clientY: 5 });
+    await act(async () => {
+      fireEvent.drop(targetFolder, { dataTransfer: dt, clientY: 5 });
+    });
 
     await vi.waitFor(() => {
       expect(chrome.bookmarks.move).toHaveBeenCalledWith('b1', expect.anything(), expect.any(Function));
     });
+    await vi.waitFor(() => expect(useOperationsStore.getState().bookmarkMutationBusy).toBe(false));
   });
 
   it('clears the source dragging state before a same-level drop starts a mutation', async () => {
@@ -257,8 +262,84 @@ describe('drag and drop', () => {
 
     fireEvent.dragStart(source, { dataTransfer: dt });
     expect(source).toHaveClass('dragging');
-    fireEvent.drop(target, { dataTransfer: dt, clientY: 0 });
+    await act(async () => {
+      fireEvent.drop(target, { dataTransfer: dt, clientY: 0 });
+    });
 
     await vi.waitFor(() => expect(source).not.toHaveClass('dragging'));
+    await vi.waitFor(() => expect(useOperationsStore.getState().bookmarkMutationBusy).toBe(false));
+  });
+
+  it('disables drag-and-drop reordering in Recently Added and Search Results', () => {
+    useBookmarksStore.setState({ recent: [tree[0]!.children![0]!.children![0]!] });
+    const { unmount } = render(<BookmarkTree />);
+    const recentRow = document.querySelector('[data-focus-key="recent:b1"]')!;
+    expect(recentRow).toHaveAttribute('draggable', 'false');
+    unmount();
+
+    useSettingsStore.setState({ isSearchOpen: true });
+    useUiStore.setState({ searchQuery: 'docs' });
+    render(<BookmarkTree />);
+    const searchRow = document.querySelector('[data-focus-key="search:b2"]')!;
+    expect(searchRow).toHaveAttribute('draggable', 'false');
+  });
+
+  it('refuses to highlight or drop a folder onto its own descendant', () => {
+    render(<BookmarkTree />);
+    const folder = screen.getByText('Work').closest('.tree-node')!;
+    const descendant = screen.getByText('Docs').closest('.bookmark-item')!;
+    const dt = makeDataTransfer();
+
+    fireEvent.dragStart(folder, { dataTransfer: dt });
+    fireEvent.dragOver(descendant, { dataTransfer: dt, clientY: 0 });
+    expect(descendant.className).not.toMatch(/drag-(above|below|over)/);
+
+    fireEvent.drop(descendant, { dataTransfer: dt, clientY: 0 });
+    expect(chrome.bookmarks.move).not.toHaveBeenCalled();
+  });
+});
+
+describe('toolbar, icons, and tab rejection safety', () => {
+  it('marks active toolbar toggles, switches collapse icon, and renders clock icon for recent', () => {
+    useBookmarksStore.setState({
+      tree,
+      recent: [tree[0]!.children![0]!.children![0]!],
+      expandedFolderIds: new Set(['f1']),
+      loaded: true,
+    });
+    render(
+      <>
+        <Toolbar />
+        <BookmarkTree />
+      </>
+    );
+
+    const searchBtn = screen.getByTitle('Toggle Search');
+    expect(searchBtn).not.toHaveClass('active');
+    fireEvent.click(searchBtn);
+    expect(screen.getByTitle('Toggle Search')).toHaveClass('active');
+
+    const collapseBtn = screen.getByTitle('Collapse all folders');
+    expect(collapseBtn.innerHTML).toContain('M18 15V7');
+
+    const actionsBtn = screen.getByTitle('Actions');
+    fireEvent.click(actionsBtn);
+    expect(screen.getByTitle('Actions')).toHaveClass('active');
+
+    const recentHeader = screen.getByText('Recently Added').closest('.tree-node')!;
+    expect(recentHeader.querySelector('circle')).not.toBeNull();
+  });
+
+  it('catches rejected Promises returned by chrome.tabs.update / create', () => {
+    const updateCatch = vi.fn();
+    const createCatch = vi.fn();
+    vi.mocked(chrome.tabs.update).mockReturnValueOnce({ catch: updateCatch } as never);
+    vi.mocked(chrome.tabs.create).mockReturnValueOnce({ catch: createCatch } as never);
+
+    handleBookmarkClick('javascript:void(0)', { preventDefault: vi.fn() }, 'current');
+    handleBookmarkClick('javascript:void(0)', { preventDefault: vi.fn(), ctrlKey: true }, 'current');
+
+    expect(updateCatch).toHaveBeenCalledTimes(1);
+    expect(createCatch).toHaveBeenCalledTimes(1);
   });
 });

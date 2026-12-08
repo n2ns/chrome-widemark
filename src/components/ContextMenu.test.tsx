@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { ContextMenu } from './ContextMenu.tsx';
 import { ModalHost } from './ModalHost.tsx';
 import { useContextMenuStore } from '../stores/contextMenu.ts';
@@ -54,7 +54,9 @@ describe('ContextMenu', () => {
     renderMenu();
     fireEvent.click(screen.getByText('Rename / Edit'));
     fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Renamed' } });
-    fireEvent.click(screen.getByText('Save'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
     await waitFor(() => expect(chrome.bookmarks.update).toHaveBeenCalledWith(
       'b1', { title: 'Renamed' }, expect.any(Function)
     ));
@@ -89,7 +91,9 @@ describe('ContextMenu', () => {
     fireEvent.click(screen.getByText('Folder Style'));
     expect(await screen.findByRole('button', { name: 'Red' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Fav' }));
-    fireEvent.click(screen.getByText('Save'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
     await waitFor(() => expect(useOperationsStore.getState().bookmarkMutationBusy).toBe(false));
     expect(await loadFolderStyleRecords()).toEqual([
       { dateAdded: 100, title: target.title, path, color: '#ef4444', icon: 'heart' },
@@ -125,7 +129,10 @@ describe('ContextMenu', () => {
     useContextMenuStore.getState().open(bookmark, 10, 10);
     renderMenu();
     fireEvent.click(screen.getByText('Delete'));
-    fireEvent.click(await screen.findByText('Delete')); // confirm button
+    const confirmBtn = await screen.findByText('Delete');
+    await act(async () => {
+      fireEvent.click(confirmBtn); // confirm button
+    });
     await vi.waitFor(() => expect(chrome.bookmarks.remove).toHaveBeenCalledWith('b1', expect.any(Function)));
   });
 
@@ -150,5 +157,34 @@ describe('ContextMenu', () => {
     await waitFor(() => {
       expect(menu).toHaveStyle({ left: '132px', top: '152px' });
     });
+  });
+
+  it('shows an error dialog when a bookmark write fails via chrome.runtime.lastError', async () => {
+    vi.stubGlobal('chrome', {
+      ...chrome,
+      bookmarks: {
+        ...chrome.bookmarks,
+        get: vi.fn((_id: string, cb: (nodes: BookmarkNode[]) => void) => cb([folder])),
+        create: vi.fn((_details: object, cb?: () => void) => {
+          Object.defineProperty(chrome.runtime, 'lastError', {
+            configurable: true,
+            value: { message: 'Invalid URL.' },
+          });
+          cb?.();
+          Object.defineProperty(chrome.runtime, 'lastError', { configurable: true, value: undefined });
+        }),
+      },
+    });
+    useContextMenuStore.getState().open(folder, 10, 10);
+    renderMenu();
+    fireEvent.click(screen.getByText('Add Bookmark'));
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Docs' } });
+    fireEvent.change(screen.getByLabelText('URL'), { target: { value: 'https://example.com' } });
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
+
+    expect(await screen.findByText('Could not update Chrome bookmarks. Please try again.')).toBeInTheDocument();
+    expect(useOperationsStore.getState().bookmarkMutationBusy).toBe(false);
   });
 });

@@ -70,11 +70,6 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
             (next as Record<keyof SettingsState, SettingsState[keyof SettingsState]>)[key] = get()[key];
           }
         }
-        if (chrome.runtime.lastError) {
-          set({ ...next, hydrated: true });
-          resolve();
-          return;
-        }
         set({ ...next, hydrated: true });
         resolve();
       });

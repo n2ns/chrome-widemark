@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { SettingsView } from './SettingsView.tsx';
 import { ModalHost } from './ModalHost.tsx';
 import { useSettingsStore, SETTINGS_DEFAULTS } from '../stores/settings.ts';
@@ -78,7 +78,10 @@ describe('SettingsView', () => {
     );
     fireEvent.click(screen.getByText('Restore Defaults'));
     // Confirmation dialog (not a native confirm) appears; confirm it.
-    fireEvent.click(await screen.findByText('Restore'));
+    const restoreBtn = await screen.findByText('Restore');
+    await act(async () => {
+      fireEvent.click(restoreBtn);
+    });
     await vi.waitFor(() => expect(chrome.storage.local.clear).toHaveBeenCalled());
     await vi.waitFor(() => expect(useBookmarksStore.getState().expandedFolderIds.size).toBe(0));
   });
@@ -91,7 +94,10 @@ describe('SettingsView', () => {
       </>
     );
     fireEvent.click(screen.getByText('Reset Folder Styles'));
-    fireEvent.click(await screen.findByText('Reset'));
+    const resetBtn = await screen.findByText('Reset');
+    await act(async () => {
+      fireEvent.click(resetBtn);
+    });
 
     await vi.waitFor(() => expect(chrome.storage.sync.remove).toHaveBeenCalledWith(['folderStyles'], expect.any(Function)));
     expect(useFolderStylesStore.getState().styles).toEqual([]);

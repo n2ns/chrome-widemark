@@ -12,7 +12,7 @@ import { assignStylesToTree } from '../lib/folder-style-assignment.ts';
 import { searchBookmarks, type SearchResult } from '../lib/search.ts';
 import { revealBookmark } from '../lib/reveal-bookmark.ts';
 import { getNavigableNodes } from '../lib/visible-nodes.ts';
-import { getFolderSvgIcon } from '../lib/ui-icons.ts';
+import { getFolderSvgIcon, RECENT_ICON } from '../lib/ui-icons.ts';
 import { t, tp } from '../lib/i18n.ts';
 import { BookmarkRow } from './BookmarkRow.tsx';
 import { SearchResultContent } from './SearchResultContent.tsx';
@@ -25,7 +25,7 @@ function FolderRow({ node, styleMap, searchResult }: { node: BookmarkNode; style
   const setExpanded = useBookmarksStore((s) => s.setExpanded);
   const focusKey = searchResult ? `search:${node.id}` : node.id;
   const focused = useUiStore((s) => s.focusedNodeId === focusKey);
-  const drag = useNodeDrag(node);
+  const drag = useNodeDrag(node, !searchResult);
   const style = styleMap.get(node.id);
   const iconHtml = getFolderSvgIcon(style?.icon && style.icon !== 'default' ? style.icon : 'default');
   const activate = () => searchResult ? revealBookmark(node.id) : setExpanded(node.id, !expanded);
@@ -108,14 +108,14 @@ function RecentSection({ nodes }: { nodes: BookmarkNode[] }) {
           }
         }}
       >
-        <span className="node-icon folder-icon" dangerouslySetInnerHTML={{ __html: getFolderSvgIcon('default') }} />
+        <span className="node-icon folder-icon" dangerouslySetInnerHTML={{ __html: RECENT_ICON }} />
         <span className="node-title">{t('tree_recently_added')}</span>
       </div>
       {expanded && (
         <ul className="nested-tree folder-children" role="group">
           {nodes.map((node) => (
             <li key={node.id} role="none">
-              <BookmarkRow node={node} focusKey={`recent:${node.id}`} />
+              <BookmarkRow node={node} focusKey={`recent:${node.id}`} dragDisabled />
             </li>
           ))}
         </ul>
@@ -170,7 +170,7 @@ export function BookmarkTree() {
     return (
       <div className="tree-container">
         <div className="search-results-header">{tp('tree_result_count_one', 'tree_result_count_other', results.length)}</div>
-        <ul className="search-results-list" role="tree" tabIndex={focusIsVisible ? -1 : 0}>
+        <ul className="search-results-list" role="tree" aria-label={t('common_bookmarks')} tabIndex={focusIsVisible ? -1 : 0}>
           {results.map((node) => node.url ? (
             <li key={node.id} role="none">
               <BookmarkRow node={node} focusKey={`search:${node.id}`} searchResult={node} />

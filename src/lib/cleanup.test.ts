@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { removeFoldersSequentially } from './cleanup.ts';
+import { removeFoldersSequentially, runMergePasses } from './cleanup.ts';
 import { findEmptyFolders } from './bookmark-utils.ts';
 import type { BookmarkNode } from '../types.ts';
 
@@ -80,4 +80,71 @@ describe('removeFoldersSequentially', () => {
       expect(endBatch).toHaveBeenCalledTimes(1);
     },
   );
+});
+
+describe('runMergePasses', () => {
+  it('wraps multi-pass merges in a single batch instead of reloading between passes', async () => {
+    const nodes = new Map<string, BookmarkNode>();
+    const makeFolder = (id: string, title: string, index: number, children: BookmarkNode[] = []): BookmarkNode => {
+      const node: BookmarkNode = { id, title, index, syncing: false, children };
+      nodes.set(id, node);
+      return node;
+    };
+    const b1: BookmarkNode = { id: 'b1', title: 'A', url: 'https://a.example/', index: 0, syncing: false };
+    const b2: BookmarkNode = { id: 'b2', title: 'B', url: 'https://b.example/', index: 0, syncing: false };
+    nodes.set('b1', b1);
+    nodes.set('b2', b2);
+    const inner1 = makeFolder('in1', 'Sub', 0, [b1]);
+    const inner2 = makeFolder('in2', 'Sub', 0, [b2]);
+    const work1 = makeFolder('w1', 'Work', 0, [inner1]);
+    const work2 = makeFolder('w2', 'Work', 1, [inner2]);
+    const bar = makeFolder('1', 'Bookmarks Bar', 0, [work1, work2]);
+    const root: BookmarkNode = { id: '0', title: '', syncing: false, children: [bar] };
+
+    const findParent = (targetId: string, cur: BookmarkNode = root): BookmarkNode | null => {
+      for (const child of cur.children ?? []) {
+        if (child.id === targetId) return cur;
+        const found = findParent(targetId, child);
+        if (found) return found;
+      }
+      return null;
+    };
+
+    vi.stubGlobal('chrome', {
+      runtime: { lastError: undefined },
+      bookmarks: {
+        getTree: vi.fn((cb: (t: BookmarkNode[]) => void) => cb([structuredClone(root)])),
+        getChildren: vi.fn((id: string, cb: (c: BookmarkNode[]) => void) => cb([...(nodes.get(id)?.children ?? [])])),
+        move: vi.fn((id: string, dest: { parentId: string }, cb: () => void) => {
+          const oldParent = findParent(id)!;
+          const item = nodes.get(id)!;
+          oldParent.children = oldParent.children!.filter((c) => c.id !== id);
+          const newParent = nodes.get(dest.parentId)!;
+          item.index = newParent.children!.length;
+          newParent.children!.push(item);
+          cb();
+        }),
+        remove: vi.fn((id: string, cb: () => void) => {
+          const parent = findParent(id)!;
+          parent.children = parent.children!.filter((c) => c.id !== id);
+          nodes.delete(id);
+          cb();
+        }),
+      },
+    });
+
+    const beginBatch = vi.fn();
+    const endBatch = vi.fn();
+    const merged = await new Promise<number>((resolve) => {
+      runMergePasses(
+        { beginBatch, endBatch },
+        resolve,
+        { keepIds: new Set(['deleted-w0']), mergeIds: new Set(['w1', 'w2']) }
+      );
+    });
+
+    expect(merged).toBe(2);
+    expect(beginBatch).toHaveBeenCalledTimes(1);
+    expect(endBatch).toHaveBeenCalledTimes(1);
+  });
 });

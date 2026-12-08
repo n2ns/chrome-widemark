@@ -1,8 +1,24 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ModalHost } from './ModalHost.tsx';
-import { useModalStore } from '../stores/modal.ts';
+import { useModalStore, type OpenModalOptions } from '../stores/modal.ts';
+
+function openModalInAct(options: OpenModalOptions) {
+  let promise!: Promise<unknown>;
+  act(() => {
+    promise = useModalStore.getState().openCustomModal(options);
+  });
+  return promise;
+}
+
+function openConfirmInAct(options: { title: string; message: string }) {
+  let promise!: Promise<boolean>;
+  act(() => {
+    promise = useModalStore.getState().showConfirmDialog(options);
+  });
+  return promise;
+}
 
 beforeEach(() => {
   useModalStore.setState({ active: null });
@@ -16,18 +32,18 @@ describe('ModalHost', () => {
   it('confirm dialog resolves true on confirm, false on cancel', async () => {
     render(<ModalHost />);
 
-    const confirmed = useModalStore.getState().showConfirmDialog({ title: 'Delete?', message: 'Sure?' });
+    const confirmed = openConfirmInAct({ title: 'Delete?', message: 'Sure?' });
     fireEvent.click(await screen.findByText('Confirm'));
     expect(await confirmed).toBe(true);
 
-    const declined = useModalStore.getState().showConfirmDialog({ title: 'Delete?', message: 'Sure?' });
+    const declined = openConfirmInAct({ title: 'Delete?', message: 'Sure?' });
     fireEvent.click(await screen.findByText('Cancel'));
     expect(await declined).toBe(false);
   });
 
   it('input dialog returns trimmed values and prepends https to a bare URL', async () => {
     render(<ModalHost />);
-    const result = useModalStore.getState().openCustomModal({
+    const result = openModalInAct({
       title: 'Add Bookmark',
       mode: 'input',
       showFields: ['title', 'url'],
@@ -42,14 +58,14 @@ describe('ModalHost', () => {
 
   it('folder-style dialog returns the picked color and icon', async () => {
     render(<ModalHost />);
-    const result = useModalStore.getState().openCustomModal({
+    const result = openModalInAct({
       title: 'Folder Style',
       mode: 'input',
       showFields: ['folderStyle'],
       fieldsVal: { color: '', icon: 'default' },
     });
 
-    fireEvent.click((await screen.findByTitle('Blue')));
+    fireEvent.click(await screen.findByTitle('Blue'));
     fireEvent.click(screen.getByTitle('Star'));
     fireEvent.click(screen.getByText('Save'));
 
@@ -59,7 +75,7 @@ describe('ModalHost', () => {
   it.each(['mailto:person@example.com', 'about:blank', 'javascript:alert(1)', 'custom.scheme:123'])(
     'preserves the existing protocol when renaming %s', async (url) => {
       render(<ModalHost />);
-      const result = useModalStore.getState().openCustomModal({
+      const result = openModalInAct({
         title: 'Edit Bookmark', mode: 'input', showFields: ['title', 'url'],
         fieldsVal: { title: 'Original', url },
       });
@@ -76,7 +92,7 @@ describe('ModalHost', () => {
     ['tel:123456', 'tel:123456'],
   ])('normalizes a newly entered address %s', async (url, expected) => {
     render(<ModalHost />);
-    const result = useModalStore.getState().openCustomModal({
+    const result = openModalInAct({
       title: 'Add Bookmark', mode: 'input', showFields: ['title', 'url'],
       fieldsVal: { title: 'Link', url: 'https://' },
     });
@@ -87,7 +103,7 @@ describe('ModalHost', () => {
 
   it('exposes dialog semantics and keyboard-accessible style choices', async () => {
     render(<ModalHost />);
-    useModalStore.getState().openCustomModal({
+    openModalInAct({
       title: 'Folder Style',
       mode: 'input',
       showFields: ['folderStyle'],
@@ -97,8 +113,33 @@ describe('ModalHost', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     const blue = screen.getByRole('button', { name: 'Blue' });
     expect(blue).toHaveAttribute('aria-pressed', 'false');
-    blue.focus();
+    act(() => blue.focus());
     await userEvent.keyboard('{Enter}');
     expect(blue).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('rejects an untouched default https:// prefix or malformed URL without closing', async () => {
+    render(<ModalHost />);
+    openModalInAct({
+      title: 'Add Bookmark',
+      mode: 'input',
+      showFields: ['title', 'url'],
+      fieldsVal: { title: '', url: 'https://' },
+    });
+
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'My Site' } });
+    fireEvent.click(screen.getByText('Save'));
+    expect(screen.getByRole('alert')).toHaveTextContent('URL cannot be empty.');
+    expect(useModalStore.getState().active).not.toBeNull();
+
+    fireEvent.change(screen.getByLabelText('URL'), { target: { value: 'https://bad url' } });
+    fireEvent.click(screen.getByText('Save'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid URL.');
+    expect(useModalStore.getState().active).not.toBeNull();
+
+    fireEvent.change(screen.getByLabelText('URL'), { target: { value: 'mailto:' } });
+    fireEvent.click(screen.getByText('Save'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid URL.');
+    expect(useModalStore.getState().active).not.toBeNull();
   });
 });

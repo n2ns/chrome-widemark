@@ -25,6 +25,7 @@
   },
   "common_error": { "message": "Lỗi" },
   "common_storage_error": { "message": "Không thể lưu thay đổi vào bộ nhớ Chrome. Vui lòng thử lại." },
+  "common_bookmark_error": { "message": "Không thể cập nhật dấu trang Chrome. Vui lòng thử lại." },
   "common_delete": {
     "message": "Xóa"
   },
@@ -489,6 +490,9 @@
   },
   "modal_url_required": {
     "message": "URL không được để trống."
+  },
+  "modal_url_invalid": {
+    "message": "Vui lòng nhập URL hợp lệ."
   },
   "color_red": {
     "message": "Đỏ"

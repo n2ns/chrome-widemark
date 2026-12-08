@@ -66,16 +66,3 @@ export interface SameNameFolderGroup {
   keepId: string;
   mergeIds: string[];
 }
-
-/** Mutable UI state shared across the panel's controllers. */
-export interface AppState {
-  isSearchOpen: boolean;
-  leftClickAction: string;
-  dragProtectionEnabled: boolean;
-  tooltipEnabled: boolean;
-  showOtherBookmarks: boolean;
-  showRecent: boolean;
-}
-
-/** Reports `chrome.runtime.lastError` (if set) under an action label. */
-export type ReportChromeError = (action: string) => void;

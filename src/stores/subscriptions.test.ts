@@ -59,4 +59,31 @@ describe('Chrome subscriptions', () => {
 
     expect(reload).toHaveBeenCalledTimes(3);
   });
+
+  it('prunes deleted folder ids from expandedFolderIds on bookmark removal', async () => {
+    const event = () => ({ addListener: vi.fn() });
+    vi.stubGlobal('chrome', {
+      runtime: { lastError: undefined },
+      bookmarks: {
+        getTree: vi.fn((cb: (nodes: unknown[]) => void) => cb([{ id: '0', title: '', children: [] }])),
+        getRecent: vi.fn((_n: number, cb: (nodes: unknown[]) => void) => cb([])),
+        onImportBegan: event(), onImportEnded: event(), onCreated: event(),
+        onRemoved: event(), onChanged: event(), onMoved: event(), onChildrenReordered: event(),
+      },
+      storage: { local: { set: vi.fn() }, onChanged: event() },
+    });
+    const { useBookmarksStore: freshBookmarksStore } = await import('./bookmarks.ts');
+    freshBookmarksStore.setState({ expandedFolderIds: new Set(['keep', 'parent', 'child']) });
+    const { initChromeSubscriptions } = await import('./subscriptions.ts');
+    initChromeSubscriptions();
+
+    const onRemoved = vi.mocked(chrome.bookmarks.onRemoved.addListener).mock.calls[0]![0];
+    onRemoved('parent', {
+      parentId: '1',
+      index: 0,
+      node: { id: 'parent', title: 'Parent', syncing: false, children: [{ id: 'child', title: 'Child', syncing: false, children: [] }] },
+    });
+
+    expect([...freshBookmarksStore.getState().expandedFolderIds]).toEqual(['keep']);
+  });
 });

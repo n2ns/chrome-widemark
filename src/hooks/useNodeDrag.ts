@@ -1,7 +1,8 @@
 import { useState, type DragEvent } from 'react';
 import { useSettingsStore } from '../stores/settings.ts';
+import { useBookmarksStore } from '../stores/bookmarks.ts';
 import { useOperationsStore } from '../stores/operations.ts';
-import { determineDropPosition, hasTransferType, extractLinkInfo } from '../lib/tree-logic.ts';
+import { determineDropPosition, hasTransferType, extractLinkInfo, isSelfOrDescendant } from '../lib/tree-logic.ts';
 import { computeMoveDestination, isPermanentFolder } from '../lib/bookmark-utils.ts';
 import { withGlobalBookmarkMutation } from '../lib/bookmark-mutation-lock.ts';
 import type { BookmarkNode } from '../types.ts';
@@ -39,15 +40,15 @@ export interface NodeDragProps {
   };
 }
 
-export function useNodeDrag(node: BookmarkNode): NodeDragProps {
+export function useNodeDrag(node: BookmarkNode, enabled = true): NodeDragProps {
   const dragProtection = useSettingsStore((s) => s.dragProtectionEnabled);
   const mutationBusy = useOperationsStore((s) => s.bookmarkMutationBusy);
   const [dragging, setDragging] = useState(false);
   const [indicator, setIndicator] = useState('');
 
-  // Managed (policy) nodes reject all bookmarks-API writes: not draggable, not
-  // a drop target.
-  if (node.unmodifiable || mutationBusy) {
+  // Managed (policy) nodes and virtual flat views (Recent / Search) reject
+  // bookmarks-tree drag reordering and drops.
+  if (!enabled || node.unmodifiable || mutationBusy) {
     return { draggable: false, dragClass: '', handlers: {} };
   }
 
@@ -83,7 +84,8 @@ export function useNodeDrag(node: BookmarkNode): NodeDragProps {
   };
 
   const onDragOver = (event: DragEvent) => {
-    if (dragProtection || draggedId === node.id) return;
+    if (dragProtection) return;
+    if (draggedId !== null && isSelfOrDescendant(useBookmarksStore.getState().tree, draggedId, node.id)) return;
     const isInternal = hasTransferType(event.dataTransfer, 'application/x-bookmark-id');
     const isExternal = hasTransferType(event.dataTransfer, 'text/uri-list') || hasTransferType(event.dataTransfer, 'text/plain');
     if (!isInternal && !isExternal) return;
@@ -109,14 +111,17 @@ export function useNodeDrag(node: BookmarkNode): NodeDragProps {
     if (hasTransferType(event.dataTransfer, 'application/x-bookmark-id')) {
       const sourceId = event.dataTransfer.getData('application/x-bookmark-id') || draggedId;
       resetActiveDrag();
-      if (!sourceId || sourceId === node.id) return;
+      if (!sourceId || isSelfOrDescendant(useBookmarksStore.getState().tree, sourceId, node.id)) return;
       const operations = useOperationsStore.getState();
       if (!operations.tryBeginMutation()) return;
       void withGlobalBookmarkMutation(async () => {
         const latestTarget = await readBookmarkNode(node.id);
         const dest = computeMoveDestination(latestTarget, pos);
         await new Promise<void>((resolve) => {
-          chrome.bookmarks.move(sourceId, dest, () => resolve());
+          chrome.bookmarks.move(sourceId, dest, () => {
+            void chrome.runtime.lastError;
+            resolve();
+          });
         });
       }).catch(() => undefined).finally(() => operations.finishMutation());
       return;
@@ -130,10 +135,13 @@ export function useNodeDrag(node: BookmarkNode): NodeDragProps {
       const latestTarget = await readBookmarkNode(node.id);
       const dest = computeMoveDestination(latestTarget, pos);
       await new Promise<void>((resolve) => {
-      chrome.bookmarks.create(
-        { parentId: dest.parentId, index: dest.index, title: link.title, url: link.url },
-        () => resolve()
-      );
+        chrome.bookmarks.create(
+          { parentId: dest.parentId, index: dest.index, title: link.title, url: link.url },
+          () => {
+            void chrome.runtime.lastError;
+            resolve();
+          }
+        );
       });
     }).catch(() => undefined).finally(() => operations.finishMutation());
   };

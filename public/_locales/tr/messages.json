@@ -25,6 +25,7 @@
   },
   "common_error": { "message": "Hata" },
   "common_storage_error": { "message": "Değişiklikler Chrome depolama alanına kaydedilemedi. Lütfen yeniden deneyin." },
+  "common_bookmark_error": { "message": "Chrome yer işaretleri güncellenemedi. Lütfen yeniden deneyin." },
   "common_delete": {
     "message": "Sil"
   },
@@ -489,6 +490,9 @@
   },
   "modal_url_required": {
     "message": "URL boş bırakılamaz."
+  },
+  "modal_url_invalid": {
+    "message": "Geçerli bir URL girin."
   },
   "color_red": {
     "message": "Kırmızı"

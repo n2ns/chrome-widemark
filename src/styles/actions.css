@@ -103,10 +103,6 @@
   color: var(--text-secondary);
 }
 
-.no-duplicates-state svg {
-  margin-bottom: 8px;
-}
-
 .no-duplicates-title {
   font-weight: 600;
   font-size: 0.9rem;

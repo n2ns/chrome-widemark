@@ -8,8 +8,8 @@ npm install
 
 ## Commands
 
-Type-check both TypeScript projects (the extension `src/` and the build
-scripts `scripts/`):
+Type-check all three TypeScript projects (`src/`, `scripts/`, and `test/`) and
+validate the `_locales` message catalogs:
 
 ```bash
 npm run check

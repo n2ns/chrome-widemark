@@ -116,6 +116,7 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for details.
 - [Development](docs/DEVELOPMENT.md)
 - [Publishing](docs/PUBLISHING.md)
 - [References](docs/REFERENCES.md)
+- [Web Link Drag and Drop](docs/WEB_LINK_DRAG_DROP.md)
 
 ## Project Layout
 

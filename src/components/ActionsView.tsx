@@ -213,8 +213,12 @@ export function ActionsView() {
         operations.finishCleanup('');
         return;
       }
+      const scope = {
+        keepIds: new Set(groups.map((g) => g.keepId)),
+        mergeIds: new Set(groups.flatMap((g) => g.mergeIds)),
+      };
       void withGlobalBookmarkMutation(() => new Promise<number>((resolve) => {
-        runMergePasses(batchDeps, resolve);
+        runMergePasses(batchDeps, resolve, scope);
       })).then((merged) => {
         operations.finishCleanup(tp('actions_merged_folders_one', 'actions_merged_folders_other', merged));
       }, () => operations.finishCleanup(t('common_error')));

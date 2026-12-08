@@ -16,7 +16,7 @@ export function initChromeSubscriptions() {
   chrome.bookmarks.onImportBegan.addListener(bookmarks.onImportBegan);
   chrome.bookmarks.onImportEnded.addListener(bookmarks.onImportEnded);
   chrome.bookmarks.onCreated.addListener(bookmarks.onBookmarkEvent);
-  chrome.bookmarks.onRemoved.addListener(bookmarks.onBookmarkEvent);
+  chrome.bookmarks.onRemoved.addListener(bookmarks.onBookmarkRemoved);
   chrome.bookmarks.onChanged.addListener(bookmarks.onBookmarkEvent);
   chrome.bookmarks.onMoved.addListener(bookmarks.onBookmarkEvent);
   chrome.bookmarks.onChildrenReordered.addListener(bookmarks.onBookmarkEvent);

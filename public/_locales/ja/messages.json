@@ -25,6 +25,7 @@
   },
   "common_error": { "message": "エラー" },
   "common_storage_error": { "message": "変更を Chrome ストレージに保存できませんでした。もう一度お試しください。" },
+  "common_bookmark_error": { "message": "Chrome ブックマークを更新できませんでした。もう一度お試しください。" },
   "common_delete": {
     "message": "削除"
   },
@@ -489,6 +490,9 @@
   },
   "modal_url_required": {
     "message": "URL を入力してください。"
+  },
+  "modal_url_invalid": {
+    "message": "有効な URL を入力してください。"
   },
   "color_red": {
     "message": "赤"

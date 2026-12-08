@@ -8,6 +8,11 @@ export interface BatchDeps {
   endBatch: () => void;
 }
 
+export interface ConfirmedMergeScope {
+  keepIds: ReadonlySet<string>;
+  mergeIds: ReadonlySet<string>;
+}
+
 // Delete confirmed deep-empty subtrees from the leaves up, counting only the
 // confirmed roots. Recheck the whole subtree before removing any of its folders.
 // chrome.bookmarks.remove is atomic here: unlike removeTree, it fails instead
@@ -58,14 +63,12 @@ export function removeFoldersSequentially(ids: string[], deps: BatchDeps, onDone
   next();
 }
 
-function mergeGroups(groups: SameNameFolderGroup[], deps: BatchDeps, onGroupsDone: (merged: number) => void) {
-  deps.beginBatch();
+function mergeGroups(groups: SameNameFolderGroup[], onGroupsDone: (merged: number) => void) {
   let groupIndex = 0;
   let mergedCount = 0;
 
   const nextGroup = () => {
     if (groupIndex >= groups.length) {
-      deps.endBatch();
       onGroupsDone(mergedCount);
       return;
     }
@@ -118,23 +121,66 @@ function mergeGroups(groups: SameNameFolderGroup[], deps: BatchDeps, onGroupsDon
   nextGroup();
 }
 
+function collectSubtreeFolderIds(nodes: BookmarkNode[], roots: ReadonlySet<string>): Set<string> {
+  const allowed = new Set<string>();
+  const walk = (list: BookmarkNode[], insideRoot: boolean) => {
+    for (const node of list) {
+      if (node.url) continue;
+      const inScope = insideRoot || roots.has(node.id);
+      if (insideRoot) allowed.add(node.id);
+      if (node.children) walk(node.children, inScope);
+    }
+  };
+  walk(nodes, false);
+  return allowed;
+}
+
+function scopeGroupsForPass(
+  groups: SameNameFolderGroup[],
+  tree: BookmarkNode[],
+  n: number,
+  scope: ConfirmedMergeScope | undefined,
+  retainedRootIds: Set<string>
+): SameNameFolderGroup[] {
+  if (!scope) return groups;
+  if (n === 0) {
+    const scoped: SameNameFolderGroup[] = [];
+    for (const group of groups) {
+      const confirmedIds = [group.keepId, ...group.mergeIds].filter((id) => scope.keepIds.has(id) || scope.mergeIds.has(id));
+      if (confirmedIds.length >= 2) {
+        retainedRootIds.add(confirmedIds[0]!);
+        scoped.push({ ...group, keepId: confirmedIds[0]!, mergeIds: confirmedIds.slice(1) });
+      }
+    }
+    return scoped;
+  }
+  const allowedDescendants = collectSubtreeFolderIds(tree, retainedRootIds);
+  return groups.filter((group) => allowedDescendants.has(group.keepId));
+}
+
 // Re-scan and merge until nothing changes (a merge can reveal new same-named
-// siblings a level up) or the pass cap is hit.
-export function runMergePasses(deps: BatchDeps, onDone: (merged: number) => void) {
+// siblings a level down) or the pass cap is hit.
+export function runMergePasses(deps: BatchDeps, onDone: (merged: number) => void, scope?: ConfirmedMergeScope) {
+  deps.beginBatch();
+  const retainedRootIds = new Set(scope?.keepIds);
+  const finish = (total: number) => {
+    deps.endBatch();
+    onDone(total);
+  };
   const pass = (n: number, mergedSoFar: number) => {
     chrome.bookmarks.getTree((tree) => {
       if (chrome.runtime.lastError) {
-        onDone(mergedSoFar);
+        finish(mergedSoFar);
         return;
       }
-      const groups = findSameNameFolderGroups(tree);
+      const groups = scopeGroupsForPass(findSameNameFolderGroups(tree), tree, n, scope, retainedRootIds);
       if (groups.length === 0 || n >= MAX_MERGE_PASSES) {
-        onDone(mergedSoFar);
+        finish(mergedSoFar);
         return;
       }
-      mergeGroups(groups, deps, (mergedThisPass) => {
+      mergeGroups(groups, (mergedThisPass) => {
         if (mergedThisPass === 0) {
-          onDone(mergedSoFar);
+          finish(mergedSoFar);
           return;
         }
         pass(n + 1, mergedSoFar + mergedThisPass);

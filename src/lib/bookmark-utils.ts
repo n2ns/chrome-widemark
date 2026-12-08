@@ -179,9 +179,9 @@
   // Folder styles are stored as an array of records identified by the
   // folder's dateAdded (creation time). Node ids are profile-local, but
   // Chrome preserves a folder's creation time, so dateAdded survives renames
-  // and moves. title/path only break ties
-  // between folders created in the same millisecond (e.g. bulk imports) and
-  // are refreshed ("healed") whenever a render finds them out of date.
+  // and moves. title/path only break ties between folders created in the same
+  // millisecond (e.g. bulk imports) and are updated only when the user edits a
+  // folder's style.
   function sameFolderPath(a?: string[], b?: string[]): boolean {
     return Array.isArray(a) && Array.isArray(b) &&
       a.length === b.length &&

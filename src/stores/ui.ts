@@ -23,7 +23,7 @@ interface UiStore {
 export const useUiStore = create<UiStore>((set, get) => ({
   view: 'main',
   searchQuery: '',
-  recentExpanded: true,
+  recentExpanded: false,
   focusedNodeId: null,
   revealedRootId: null,
   revealTargetId: null,
