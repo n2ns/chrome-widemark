@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.3] - 2026-12-08
+
+### Changed
+- Start the Recently Added section collapsed by default when opening the side panel, and display a clock icon on its header.
+
+### Fixed
+- Validate new and edited bookmark URLs in the dialog (including empty default prefixes and whitespace in hostnames) and show an error dialog if a Chrome bookmark write fails.
+- Disable drag-and-drop reordering in the flat Recently Added and search result views, and prevent dropping a folder onto itself or its descendants.
+- Restore toolbar active-state highlights and switch the Expand/Collapse All icon when all folders are expanded.
+- Scope same-named folder merges to the confirmed folder groups within a single reload batch, prune deleted folder IDs from saved expansion state, and catch rejected tab navigation promises.
+
 ## [1.3.2] - 2026-12-02
 
 ### Fixed
