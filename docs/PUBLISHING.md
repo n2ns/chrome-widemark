@@ -43,7 +43,7 @@ WideMark does not declare `host_permissions`.
 
 WideMark processes bookmark data locally in the browser. Folder style metadata (folder title, display path, creation timestamp, color, and icon) is stored in Chrome Sync so styles can follow the user's Chrome profile. No data is sent to the developer's servers. WideMark does not sell or use bookmark data for advertising, profiling, analytics, or unrelated purposes.
 
-Before publishing, host the privacy policy and add the hosted URL to the Chrome Web Store Developer Dashboard.
+Use [the hosted WideMark privacy policy](https://n2ns.com/projects/widemark/privacy) in the Chrome Web Store Developer Dashboard. Keep the public page in sync with [PRIVACY.md](../PRIVACY.md).
 
 ## Support Links
 
@@ -57,8 +57,7 @@ Before publishing, host the privacy policy and add the hosted URL to the Chrome 
 - Upload `dist/widemark-v<version>.zip` to the Chrome Web Store.
 - Fill the store listing fields from the draft above.
 - Capture Chrome Web Store screenshots.
-- Host the privacy policy on the project website.
-- Add the hosted privacy policy URL to the store listing.
+- Verify that the privacy policy URL under Privacy practices opens the current WideMark policy.
 - Complete the privacy practices form.
 - Verify the packaged extension contains only the generated runtime files: `manifest.json`, `src/`, `assets/`, `icons/`, `service-worker-loader.js`, and `_locales/`.
 - The tag workflow uploads with Chrome Web Store API v2 and the shared n2ns service account. It needs `EXTENSION_ID` (repository secret) plus the n2ns organization secrets `CWS_PUBLISHER_ID`, `CWS_SERVICE_ACCOUNT_CLIENT_EMAIL`, and `CWS_SERVICE_ACCOUNT_PRIVATE_KEY` (the service account must be added to the publisher in the Developer Dashboard). Pushing a `v*` tag runs the workflow in the `chrome-web-store` environment and publishes without manual approval. The same workflow also attaches `dist/widemark-v<version>.zip` to a GitHub Release for the tag (notes: this version's CHANGELOG section with relative links made absolute, plus manual install steps), so users can install by hand as described in the README. The release is created as a draft and published only after the Chrome Web Store upload succeeds; re-running the workflow refreshes the zip and notes. If the store upload succeeded but publishing the release failed, a re-run cannot help (the store refuses the same version twice); publish the draft by hand with `gh release edit v<version> --draft=false`. Releases before v1.2.0 have no GitHub Release; v1.2.0 was attached by hand from the tagged source.
