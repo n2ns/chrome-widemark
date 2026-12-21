@@ -1,6 +1,6 @@
 # WideMark Privacy Policy
 
-Last updated: 2026-07-22
+Last updated: 2026-12-21
 
 WideMark is a Chrome extension for browsing, searching, organizing, styling, and finding duplicate bookmarks in Chrome's side panel.
 
@@ -46,8 +46,8 @@ The duplicate bookmark check and the cleanup actions read bookmarks through the 
 ## Data Sharing
 
 WideMark does not sell, rent, transfer, or share user bookmark data with the developer
-or unrelated third parties. WideMark does not send user data to N2NS Lab, datafrog.io,
-or any other developer-operated server. Chrome itself may transmit folder style
+or unrelated third parties. WideMark does not send user data to any
+developer-operated server. Chrome itself may transmit folder style
 metadata through Chrome Sync as described above.
 
 ## Network Access
@@ -74,7 +74,4 @@ WideMark does not use or transfer user data for advertising, creditworthiness, l
 
 ## Contact
 
-For questions about this policy, contact N2NS Lab through:
-
-- https://n2ns.com
-- https://datafrog.io
+For questions about this policy, use the contact link on the [N2NS Lab website](https://n2ns.com/about).

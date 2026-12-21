@@ -57,7 +57,7 @@ export default function App() {
           N2NS Lab
         </a>
         <span className="footer-dot">·</span>
-        <a href="https://datafrog.io/widemark" target="_blank" rel="noopener noreferrer">
+        <a href="https://n2ns.com/projects/widemark" target="_blank" rel="noopener noreferrer">
           {t('common_docs')}
         </a>
       </footer>

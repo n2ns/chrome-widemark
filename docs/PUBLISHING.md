@@ -48,7 +48,7 @@ Before publishing, host the privacy policy and add the hosted URL to the Chrome 
 ## Support Links
 
 - N2NS Lab: https://n2ns.com
-- datafrog.io: https://datafrog.io
+- WideMark: https://n2ns.com/projects/widemark
 
 ## Checklist
 

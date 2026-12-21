@@ -71,8 +71,8 @@ export function HelpView() {
             N2NS Lab
           </a>{' '}
           ·{' '}
-          <a href="https://datafrog.io/widemark" target="_blank" rel="noopener noreferrer">
-            datafrog.io
+          <a href="https://n2ns.com/projects/widemark" target="_blank" rel="noopener noreferrer">
+            {t('common_docs')}
           </a>
         </p>
       </div>
