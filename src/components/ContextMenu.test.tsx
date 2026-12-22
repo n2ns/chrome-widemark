@@ -159,6 +159,19 @@ describe('ContextMenu', () => {
     });
   });
 
+  it('opens at the pointer when the UI is zoomed', async () => {
+    vi.stubGlobal('innerWidth', 1000);
+    vi.stubGlobal('innerHeight', 1000);
+    Object.defineProperty(HTMLElement.prototype, 'currentCSSZoom', { configurable: true, value: 1.2 });
+    try {
+      useContextMenuStore.getState().open(folder, 600, 300);
+      renderMenu();
+      await waitFor(() => expect(screen.getByRole('menu')).toHaveStyle({ left: '500px', top: '250px' }));
+    } finally {
+      delete (HTMLElement.prototype as { currentCSSZoom?: number }).currentCSSZoom;
+    }
+  });
+
   it('shows an error dialog when a bookmark write fails via chrome.runtime.lastError', async () => {
     vi.stubGlobal('chrome', {
       ...chrome,

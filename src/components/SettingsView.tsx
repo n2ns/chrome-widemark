@@ -136,6 +136,13 @@ export function SettingsView() {
     });
     if (!ok) return;
     chrome.storage.local.clear(() => {
+      if (chrome.runtime.lastError) {
+        void useModalStore.getState().showInfoDialog({
+          title: t('common_error'),
+          message: t('common_storage_error'),
+        });
+        return;
+      }
       void useSettingsStore.getState().hydrate();
       void useBookmarksStore.getState().hydrateExpanded();
       void useBookmarksStore.getState().reload();

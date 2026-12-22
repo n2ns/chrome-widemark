@@ -87,9 +87,12 @@ export function ContextMenu() {
     if (!target || !menuRef.current) return;
     const margin = 8;
     const rect = menuRef.current.getBoundingClientRect();
+    // The pointer, window and rect are in viewport pixels, but left/top are
+    // scaled by the UI zoom on <html>. Chrome before 128 has no currentCSSZoom.
+    const zoom = menuRef.current.currentCSSZoom ?? 1;
     setPosition({
-      left: Math.max(margin, Math.min(x, window.innerWidth - rect.width - margin)),
-      top: Math.max(margin, Math.min(y, window.innerHeight - rect.height - margin)),
+      left: Math.max(margin, Math.min(x, window.innerWidth - rect.width - margin)) / zoom,
+      top: Math.max(margin, Math.min(y, window.innerHeight - rect.height - margin)) / zoom,
     });
   }, [target, x, y, mutationBusy]);
 

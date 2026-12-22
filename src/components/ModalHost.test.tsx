@@ -56,6 +56,22 @@ describe('ModalHost', () => {
     expect(await result).toEqual({ title: 'Docs', url: 'https://example.com' });
   });
 
+  it('leaves Enter and Escape to the input method while text is being composed', async () => {
+    render(<ModalHost />);
+    const result = openModalInAct({ title: 'Add Folder', mode: 'input', showFields: ['title'] });
+
+    const input = await screen.findByLabelText('Name');
+    fireEvent.change(input, { target: { value: 'shuqian' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(useModalStore.getState().active).not.toBeNull();
+    fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(useModalStore.getState().active).not.toBeNull();
+
+    fireEvent.change(input, { target: { value: '书签' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(await result).toEqual({ title: '书签', url: '' });
+  });
+
   it('folder-style dialog returns the picked color and icon', async () => {
     render(<ModalHost />);
     const result = openModalInAct({

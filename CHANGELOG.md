@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Update dependencies, including the Vite and ws releases that fix known vulnerabilities in the development toolchain.
+
+### Fixed
+- Open the context menu at the pointer when the UI zoom is not 100%, and keep it inside the panel.
+- Keep dialogs open while an input method (such as Chinese or Japanese) uses Enter or Escape to finish composing text.
+- Show an error dialog when Restore Defaults cannot clear the saved settings.
+
 ## [1.3.4] - 2026-12-21
 
 ### Fixed

@@ -86,6 +86,28 @@ describe('SettingsView', () => {
     await vi.waitFor(() => expect(useBookmarksStore.getState().expandedFolderIds.size).toBe(0));
   });
 
+  it('Restore Defaults reports a storage failure', async () => {
+    vi.mocked(chrome.storage.local.clear as (cb: () => void) => void).mockImplementation((cb) => {
+      (chrome.runtime as { lastError?: { message: string } }).lastError = { message: 'IO error' };
+      cb();
+      (chrome.runtime as { lastError?: { message: string } }).lastError = undefined;
+    });
+    render(
+      <>
+        <SettingsView />
+        <ModalHost />
+      </>
+    );
+    fireEvent.click(screen.getByText('Restore Defaults'));
+    const restoreBtn = await screen.findByText('Restore');
+    await act(async () => {
+      fireEvent.click(restoreBtn);
+    });
+
+    await vi.waitFor(() => expect(useModalStore.getState().active?.mode).toBe('alert'));
+    expect(useBookmarksStore.getState().expandedFolderIds.size).toBe(1);
+  });
+
   it('Reset Folder Styles clears the synced style list under the mutation lock', async () => {
     render(
       <>
