@@ -16,6 +16,8 @@ export interface OpenModalOptions {
   mode?: 'confirm' | 'alert' | 'input';
   submitLabel?: string;
   cancelLabel?: string;
+  /** Show the submit button in red: the action deletes or resets something. */
+  danger?: boolean;
   showFields?: ModalField[];
   fieldsVal?: ModalFieldsVal;
 }
@@ -27,7 +29,7 @@ interface ActiveModal extends OpenModalOptions {
 interface ModalStore {
   active: ActiveModal | null;
   openCustomModal: (options: OpenModalOptions) => Promise<unknown>;
-  showConfirmDialog: (options: { title: string; message: string; confirmLabel?: string; cancelLabel?: string }) => Promise<boolean>;
+  showConfirmDialog: (options: { title: string; message: string; confirmLabel?: string; cancelLabel?: string; danger?: boolean }) => Promise<boolean>;
   showInfoDialog: (options: { title: string; message: string; confirmLabel?: string }) => Promise<void>;
   submit: (result: unknown) => void;
   cancel: () => void;
@@ -44,8 +46,8 @@ export const useModalStore = create<ModalStore>((set, get) => ({
       set({ active: { ...options, resolve } });
     }),
 
-  showConfirmDialog: ({ title, message, confirmLabel, cancelLabel }) =>
-    get().openCustomModal({ title, message, mode: 'confirm', submitLabel: confirmLabel ?? t('common_confirm'), cancelLabel: cancelLabel ?? t('common_cancel') }) as Promise<boolean>,
+  showConfirmDialog: ({ title, message, confirmLabel, cancelLabel, danger }) =>
+    get().openCustomModal({ title, message, mode: 'confirm', submitLabel: confirmLabel ?? t('common_confirm'), cancelLabel: cancelLabel ?? t('common_cancel'), danger }) as Promise<boolean>,
 
   showInfoDialog: ({ title, message, confirmLabel }) =>
     get().openCustomModal({ title, message, mode: 'alert', submitLabel: confirmLabel ?? t('common_ok') }) as Promise<void>,

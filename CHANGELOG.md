@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Following the system theme is now the first choice ("System") in the Theme list instead of a checkbox that locked the list. Existing theme settings are kept.
 - The Expand/Collapse All button is highlighted while all folders are expanded, and its two icons are easier to tell apart.
 - Active toolbar buttons use a solid accent background, so they stand out in every theme.
+- Confirmations that delete bookmarks or folders, or reset folder styles or settings, use a red button.
 - Update dependencies, including the Vite and ws releases that fix known vulnerabilities in the development toolchain.
 
 ### Fixed

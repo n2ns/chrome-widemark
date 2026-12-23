@@ -297,7 +297,7 @@ export function ContextMenu() {
   const del = async () => {
     close();
     const message = t(target.url ? 'context_delete_bookmark_message' : 'context_delete_folder_message', target.title);
-    const ok = await openModal({ title: t('context_delete_confirmation'), message, mode: 'confirm', submitLabel: t('common_delete') });
+    const ok = await openModal({ title: t('context_delete_confirmation'), message, mode: 'confirm', submitLabel: t('common_delete'), danger: true });
     if (!ok) return;
     const operations = beginMutation();
     if (!operations) return;

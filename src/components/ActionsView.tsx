@@ -133,6 +133,7 @@ export function ActionsView() {
       title: t('actions_delete_bookmark'),
       message: t('actions_delete_bookmark_message', item.title),
       confirmLabel: t('common_delete'),
+      danger: true,
     });
     if (!ok) return;
     const operations = useOperationsStore.getState();
@@ -187,6 +188,7 @@ export function ActionsView() {
         title: t('actions_delete_empty_folders'),
         message: tp('actions_delete_empty_one', 'actions_delete_empty_other', empties.length, [`${preview}${suffix}`]),
         confirmLabel: t('common_delete'),
+        danger: true,
       });
       if (!ok) {
         operations.finishCleanup('');

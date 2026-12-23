@@ -117,6 +117,7 @@ export function SettingsView() {
       title: t('settings_reset_styles'),
       message: t('settings_reset_styles_message'),
       confirmLabel: t('common_reset'),
+      danger: true,
     });
     if (!ok) return;
     const operations = useOperationsStore.getState();
@@ -139,6 +140,7 @@ export function SettingsView() {
       title: t('settings_restore_defaults'),
       message: t('settings_restore_defaults_message'),
       confirmLabel: t('common_restore'),
+      danger: true,
     });
     if (!ok) return;
     chrome.storage.local.clear(() => {

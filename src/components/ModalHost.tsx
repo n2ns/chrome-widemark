@@ -227,7 +227,7 @@ export function ModalHost() {
               {active.cancelLabel ?? t('common_cancel')}
             </button>
           )}
-          <button className="modal-btn primary" onClick={onSubmit}>
+          <button className={`modal-btn ${active.danger ? 'danger-btn' : 'primary'}`} onClick={onSubmit}>
             {active.submitLabel ?? t(mode === 'input' ? 'common_save' : 'common_ok')}
           </button>
         </div>

@@ -41,6 +41,19 @@ describe('ModalHost', () => {
     expect(await declined).toBe(false);
   });
 
+  it.each([[true, 'danger-btn', 'primary'], [undefined, 'primary', 'danger-btn']])(
+    'styles the submit button by risk (danger: %s) and focuses Cancel first',
+    async (danger, expected, unexpected) => {
+      render(<ModalHost />);
+      act(() => {
+        void useModalStore.getState().showConfirmDialog({ title: 'Delete?', message: 'Sure?', danger });
+      });
+      expect(screen.getByText('Confirm')).toHaveClass(expected);
+      expect(screen.getByText('Confirm')).not.toHaveClass(unexpected);
+      await vi.waitFor(() => expect(screen.getByText('Cancel')).toHaveFocus());
+    }
+  );
+
   it('input dialog returns trimmed values and prepends https to a bare URL', async () => {
     render(<ModalHost />);
     const result = openModalInAct({
