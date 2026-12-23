@@ -53,6 +53,9 @@
   "common_merge": {
     "message": "Birleştir"
   },
+  "common_open": {
+    "message": "Aç"
+  },
   "common_default": {
     "message": "Varsayılan"
   },
@@ -119,8 +122,8 @@
   "settings_theme": {
     "message": "Tema"
   },
-  "settings_sync_theme": {
-    "message": "Chrome / Sistem Temasıyla Eşitle"
+  "option_theme_system": {
+    "message": "Sistem"
   },
   "settings_show_other": {
     "message": "Diğer Yer İmlerini Göster"
@@ -416,6 +419,15 @@
   "actions_merge_folders": {
     "message": "Klasörleri Birleştir"
   },
+  "context_open_all": {
+    "message": "Tümünü Aç"
+  },
+  "context_copy_url": {
+    "message": "URL’yi Kopyala"
+  },
+  "context_copy_url_failed": {
+    "message": "URL kopyalanamadı. Lütfen tekrar deneyin."
+  },
   "context_add_bookmark": {
     "message": "Yer İmi Ekle"
   },
@@ -430,6 +442,15 @@
   },
   "context_folder_style": {
     "message": "Klasör Stili"
+  },
+  "context_open_all_message": {
+    "message": "$COUNT$ yer imi arka plan sekmelerinde açılsın mı?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
   },
   "context_sort_message": {
     "message": "“$FOLDER$” içeriği alfabetik olarak (önce klasörler) sıralansın mı? Bu işlem yer imlerini kalıcı olarak yeniden sıralar.",
@@ -469,6 +490,21 @@
         "example": "Work"
       }
     }
+  },
+  "undo_deleted": {
+    "message": "“$TITLE$” silindi.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Proje belgeleri"
+      }
+    }
+  },
+  "undo_action": {
+    "message": "Geri Al"
+  },
+  "undo_dismiss": {
+    "message": "Kapat"
   },
   "modal_name": {
     "message": "Ad"
@@ -560,11 +596,17 @@
   "help_organize_menu": {
     "message": "Öğe eklemek, yeniden adlandırmak, düzenlemek veya silmek için klasöre ya da yer imine sağ tıklayın."
   },
+  "help_organize_open_all": {
+    "message": "Bir klasöre sağ tıklayıp “Tümünü Aç” seçeneğini belirleyerek doğrudan içindeki yer imlerini arka plan sekmelerinde açın."
+  },
   "help_organize_sort": {
     "message": "İçeriği sıralamak için klasöre sağ tıklayıp “Ada Göre Sırala”yı seçin."
   },
   "help_organize_drag": {
     "message": "Öğeleri yeniden sıralamak veya başka klasöre taşımak için sürükleyin."
+  },
+  "help_organize_undo": {
+    "message": "Sildikten sonra öğeleri geri yüklemek için 30 saniye içinde panelin altındaki “Geri Al” seçeneğini belirleyin."
   },
   "help_organize_styles": {
     "message": "Klasör stili meta verileri Chrome Sync'te saklanır."

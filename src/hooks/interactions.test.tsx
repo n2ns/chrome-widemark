@@ -320,7 +320,12 @@ describe('toolbar, icons, and tab rejection safety', () => {
     expect(screen.getByTitle('Toggle Search')).toHaveClass('active');
 
     const collapseBtn = screen.getByTitle('Collapse all folders');
-    expect(collapseBtn.innerHTML).toContain('M18 15V7');
+    expect(collapseBtn).toHaveClass('active');
+    const collapseIcon = collapseBtn.innerHTML;
+    fireEvent.click(collapseBtn);
+    const expandBtn = screen.getByTitle('Expand all folders');
+    expect(expandBtn).not.toHaveClass('active');
+    expect(expandBtn.innerHTML).not.toBe(collapseIcon);
 
     const actionsBtn = screen.getByTitle('Actions');
     fireEvent.click(actionsBtn);

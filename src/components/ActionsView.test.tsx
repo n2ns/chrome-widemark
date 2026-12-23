@@ -28,6 +28,7 @@ beforeEach(() => {
   vi.stubGlobal('chrome', {
     bookmarks: {
       getTree: vi.fn((cb: (t: unknown[]) => void) => cb(treeWithDupes)),
+      getSubTree: vi.fn((id: string, cb: (nodes: unknown[]) => void) => cb([{ id, title: 'GitHub', url: 'https://github.com/' }])),
       remove: vi.fn((_id: string, cb?: () => void) => cb?.()),
     },
     runtime: { lastError: undefined },

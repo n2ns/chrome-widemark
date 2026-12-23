@@ -35,6 +35,7 @@ export function Toolbar() {
   const showOtherBookmarks = useSettingsStore((s) => s.showOtherBookmarks);
   const setSetting = useSettingsStore((s) => s.setSetting);
   const view = useUiStore((s) => s.view);
+  const setView = useUiStore((s) => s.setView);
   const toggleView = useUiStore((s) => s.toggleView);
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
@@ -54,13 +55,20 @@ export function Toolbar() {
     else collapseAll();
   };
 
+  const goHome = () => {
+    setSearchQuery('');
+    setView('main');
+  };
+
   return (
     <header className="header">
       <div className="brand-row">
-        <div className="brand">
-          <span dangerouslySetInnerHTML={{ __html: toolbarIcons.brand }} />
-          <h1>WideMark</h1>
-        </div>
+        <h1>
+          <button type="button" className="brand" title={t('common_bookmarks')} onClick={goHome}>
+            <span dangerouslySetInnerHTML={{ __html: toolbarIcons.brand }} />
+            WideMark
+          </button>
+        </h1>
         <div className="header-actions">
           {view === 'main' && (
             <>
@@ -73,6 +81,7 @@ export function Toolbar() {
               <IconButton
                 svg={allFoldersExpanded ? toolbarIcons.collapseAll : toolbarIcons.expandAll}
                 title={t(allFoldersExpanded ? 'toolbar_collapse_all' : 'toolbar_expand_all')}
+                active={allFoldersExpanded}
                 onClick={toggleAll}
               />
             </>

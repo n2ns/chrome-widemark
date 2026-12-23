@@ -53,6 +53,9 @@
   "common_merge": {
     "message": "合併"
   },
+  "common_open": {
+    "message": "開啟"
+  },
   "common_default": {
     "message": "預設"
   },
@@ -119,8 +122,8 @@
   "settings_theme": {
     "message": "主題"
   },
-  "settings_sync_theme": {
-    "message": "跟隨 Chrome / 系統主題"
+  "option_theme_system": {
+    "message": "跟隨系統"
   },
   "settings_show_other": {
     "message": "顯示其他書籤"
@@ -416,6 +419,15 @@
   "actions_merge_folders": {
     "message": "合併資料夾"
   },
+  "context_open_all": {
+    "message": "全部開啟"
+  },
+  "context_copy_url": {
+    "message": "複製網址"
+  },
+  "context_copy_url_failed": {
+    "message": "無法複製網址，請再試一次。"
+  },
   "context_add_bookmark": {
     "message": "新增書籤"
   },
@@ -430,6 +442,15 @@
   },
   "context_folder_style": {
     "message": "資料夾樣式"
+  },
+  "context_open_all_message": {
+    "message": "要在背景分頁中開啟 $COUNT$ 個書籤嗎？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
   },
   "context_sort_message": {
     "message": "要將「$FOLDER$」中的內容依字母順序排序（資料夾優先）嗎？這會永久變更書籤順序。",
@@ -469,6 +490,21 @@
         "example": "Work"
       }
     }
+  },
+  "undo_deleted": {
+    "message": "已刪除「$TITLE$」。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "專案文件"
+      }
+    }
+  },
+  "undo_action": {
+    "message": "復原"
+  },
+  "undo_dismiss": {
+    "message": "關閉"
   },
   "modal_name": {
     "message": "名稱"
@@ -560,11 +596,17 @@
   "help_organize_menu": {
     "message": "在資料夾或書籤上按一下滑鼠右鍵，可新增、重新命名、編輯或刪除項目。"
   },
+  "help_organize_open_all": {
+    "message": "在資料夾上按一下滑鼠右鍵並選擇「全部開啟」，即可在背景分頁中開啟該資料夾直接包含的書籤。"
+  },
   "help_organize_sort": {
     "message": "在資料夾上按一下滑鼠右鍵並選擇「依名稱排序」，即可整理其中的內容。"
   },
   "help_organize_drag": {
     "message": "拖曳項目可重新排序，或將其移至其他資料夾。"
+  },
+  "help_organize_undo": {
+    "message": "刪除後 30 秒內，按一下面板底部的「復原」即可還原已刪除的項目。"
   },
   "help_organize_styles": {
     "message": "資料夾樣式中繼資料儲存在 Chrome Sync 中。"

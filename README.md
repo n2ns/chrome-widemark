@@ -49,7 +49,10 @@ On `chrome://extensions`, click **Remove** on the WideMark card. You can then de
 - Browse the full bookmark tree — Bookmarks Bar plus Other/Mobile Bookmarks — in Chrome's side panel.
 - Search bookmarks and folders with multiple keywords across bookmark titles and URLs, or folder names. Results show their folder paths; use “Show in folder” to expand the original location and focus the item.
 - Open bookmarks in the current tab, a foreground tab, or a background tab (middle-click supported).
+- Open all bookmarks directly inside a folder in background tabs from the right-click menu; opening 15 or more asks first.
+- Copy a bookmark's URL from the right-click menu.
 - Create, edit, delete, reorder, and move bookmarks.
+- Undo a deletion within 30 seconds: folders come back with their contents, position, colors, and icons.
 - Sort a folder's contents by name from the right-click menu.
 - See a collapsible Recently Added section at the top of the tree.
 - Navigate with the keyboard: Alt+B opens the panel, arrow keys walk the tree, `/` focuses search.

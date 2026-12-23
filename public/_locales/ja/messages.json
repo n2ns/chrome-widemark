@@ -53,6 +53,9 @@
   "common_merge": {
     "message": "統合"
   },
+  "common_open": {
+    "message": "開く"
+  },
   "common_default": {
     "message": "デフォルト"
   },
@@ -119,8 +122,8 @@
   "settings_theme": {
     "message": "テーマ"
   },
-  "settings_sync_theme": {
-    "message": "Chrome / システムのテーマと同期"
+  "option_theme_system": {
+    "message": "システム"
   },
   "settings_show_other": {
     "message": "その他のブックマークを表示"
@@ -416,6 +419,15 @@
   "actions_merge_folders": {
     "message": "フォルダーを統合"
   },
+  "context_open_all": {
+    "message": "すべて開く"
+  },
+  "context_copy_url": {
+    "message": "URL をコピー"
+  },
+  "context_copy_url_failed": {
+    "message": "URL をコピーできませんでした。もう一度お試しください。"
+  },
   "context_add_bookmark": {
     "message": "ブックマークを追加"
   },
@@ -430,6 +442,15 @@
   },
   "context_folder_style": {
     "message": "フォルダースタイル"
+  },
+  "context_open_all_message": {
+    "message": "$COUNT$ 件のブックマークをバックグラウンドタブで開きますか？",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
   },
   "context_sort_message": {
     "message": "「$FOLDER$」の内容をアルファベット順（フォルダー優先）に並べ替えますか？ブックマークの順序は永続的に変更されます。",
@@ -469,6 +490,21 @@
         "example": "Work"
       }
     }
+  },
+  "undo_deleted": {
+    "message": "「$TITLE$」を削除しました。",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "プロジェクト資料"
+      }
+    }
+  },
+  "undo_action": {
+    "message": "元に戻す"
+  },
+  "undo_dismiss": {
+    "message": "閉じる"
   },
   "modal_name": {
     "message": "名前"
@@ -560,11 +596,17 @@
   "help_organize_menu": {
     "message": "フォルダーやブックマークを右クリックして、追加、名前変更、編集、削除ができます。"
   },
+  "help_organize_open_all": {
+    "message": "フォルダーを右クリックして「すべて開く」を選ぶと、フォルダー直下のブックマークをバックグラウンドタブで開きます。"
+  },
   "help_organize_sort": {
     "message": "フォルダーを右クリックして「名前順に並べ替え」を選ぶと、内容を整理できます。"
   },
   "help_organize_drag": {
     "message": "項目をドラッグして並べ替えたり、別のフォルダーへ移動したりできます。"
+  },
+  "help_organize_undo": {
+    "message": "削除後 30 秒以内にパネル下部の「元に戻す」を選ぶと、項目を復元できます。"
   },
   "help_organize_styles": {
     "message": "フォルダスタイルのメタデータは Chrome Sync に保存されます。"

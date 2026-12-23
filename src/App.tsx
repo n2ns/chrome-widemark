@@ -13,6 +13,7 @@ import { ActionsView } from './components/ActionsView.tsx';
 import { HelpView } from './components/HelpView.tsx';
 import { ModalHost } from './components/ModalHost.tsx';
 import { ContextMenu } from './components/ContextMenu.tsx';
+import { UndoBar } from './components/UndoBar.tsx';
 import { t } from './lib/i18n.ts';
 
 export default function App() {
@@ -52,6 +53,7 @@ export default function App() {
         {view === 'actions' && <ActionsView />}
         {view === 'help' && <HelpView />}
       </main>
+      <UndoBar />
       <footer className="footer">
         <a href="https://n2ns.com" target="_blank" rel="noopener noreferrer">
           N2NS Lab

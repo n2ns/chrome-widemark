@@ -13,14 +13,14 @@ export interface ConfirmedMergeScope {
   mergeIds: ReadonlySet<string>;
 }
 
-// Delete confirmed deep-empty subtrees from the leaves up, counting only the
-// confirmed roots. Recheck the whole subtree before removing any of its folders.
+// Delete confirmed deep-empty subtrees from the leaves up, reporting only the
+// confirmed roots, each as it was just before its removal. Recheck the whole subtree before removing any of its folders.
 // chrome.bookmarks.remove is atomic here: unlike removeTree, it fails instead
 // of deleting children that appeared after the confirmation/revalidation.
-export function removeFoldersSequentially(ids: string[], deps: BatchDeps, onDone: (removed: number) => void) {
+export function removeFoldersSequentially(ids: string[], deps: BatchDeps, onDone: (removed: BookmarkNode[]) => void) {
   deps.beginBatch();
   let index = 0;
-  let removed = 0;
+  const removed: BookmarkNode[] = [];
   const next = () => {
     if (index >= ids.length) {
       deps.endBatch();
@@ -53,7 +53,7 @@ export function removeFoldersSequentially(ids: string[], deps: BatchDeps, onDone
         const folderId = folderIds[folderIndex++]!;
         chrome.bookmarks.remove(folderId, () => {
           const failed = Boolean(chrome.runtime.lastError);
-          if (!failed && folderId === rootId) removed += 1;
+          if (!failed && folderId === rootId) removed.push(tree[0]!);
           removeNext();
         });
       };

@@ -114,8 +114,8 @@ Vitest is the single test runner (happy-dom environment). Tests cover:
 - Zustand store behavior (hydrate, persistence, event suppression) with a
   mocked `chrome`
 - React components via Testing Library: tree render / expand / open, settings,
-  modal dialogs, context menu, actions (duplicate/cleanup), drag-and-drop, and
-  keyboard navigation
+  modal dialogs, context menu, actions (duplicate/cleanup), undo, drag-and-drop,
+  and keyboard navigation
 - manifest permission surface and the Vite/package pipeline shape
 
 Real-browser smoke testing (actual bookmarks API + side panel) is still done

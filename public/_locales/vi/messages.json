@@ -53,6 +53,9 @@
   "common_merge": {
     "message": "Hợp nhất"
   },
+  "common_open": {
+    "message": "Mở"
+  },
   "common_default": {
     "message": "Mặc định"
   },
@@ -119,8 +122,8 @@
   "settings_theme": {
     "message": "Giao diện"
   },
-  "settings_sync_theme": {
-    "message": "Đồng bộ với giao diện Chrome / hệ thống"
+  "option_theme_system": {
+    "message": "Hệ thống"
   },
   "settings_show_other": {
     "message": "Hiển thị Dấu trang khác"
@@ -416,6 +419,15 @@
   "actions_merge_folders": {
     "message": "Hợp nhất thư mục"
   },
+  "context_open_all": {
+    "message": "Mở tất cả"
+  },
+  "context_copy_url": {
+    "message": "Sao chép URL"
+  },
+  "context_copy_url_failed": {
+    "message": "Không thể sao chép URL. Vui lòng thử lại."
+  },
   "context_add_bookmark": {
     "message": "Thêm dấu trang"
   },
@@ -430,6 +442,15 @@
   },
   "context_folder_style": {
     "message": "Kiểu thư mục"
+  },
+  "context_open_all_message": {
+    "message": "Mở $COUNT$ dấu trang trong các thẻ nền?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
   },
   "context_sort_message": {
     "message": "Sắp xếp nội dung của “$FOLDER$” theo bảng chữ cái (thư mục trước)? Thao tác này sẽ thay đổi vĩnh viễn thứ tự dấu trang.",
@@ -469,6 +490,21 @@
         "example": "Work"
       }
     }
+  },
+  "undo_deleted": {
+    "message": "Đã xóa “$TITLE$”.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Tài liệu dự án"
+      }
+    }
+  },
+  "undo_action": {
+    "message": "Hoàn tác"
+  },
+  "undo_dismiss": {
+    "message": "Đóng"
   },
   "modal_name": {
     "message": "Tên"
@@ -560,11 +596,17 @@
   "help_organize_menu": {
     "message": "Nhấp chuột phải vào thư mục hoặc dấu trang để thêm, đổi tên, chỉnh sửa hoặc xóa mục."
   },
+  "help_organize_open_all": {
+    "message": "Nhấp chuột phải vào thư mục rồi chọn “Mở tất cả” để mở các dấu trang nằm trực tiếp trong thư mục đó ở thẻ nền."
+  },
   "help_organize_sort": {
     "message": "Nhấp chuột phải vào thư mục và chọn “Sắp xếp theo tên” để sắp xếp nội dung."
   },
   "help_organize_drag": {
     "message": "Kéo các mục để sắp xếp lại hoặc chuyển sang thư mục khác."
+  },
+  "help_organize_undo": {
+    "message": "Sau khi xóa, chọn “Hoàn tác” ở cuối bảng điều khiển trong vòng 30 giây để khôi phục các mục."
   },
   "help_organize_styles": {
     "message": "Siêu dữ liệu kiểu thư mục được lưu trữ trong Chrome Sync."

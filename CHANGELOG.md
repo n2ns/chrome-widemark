@@ -7,10 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
+### Added
+- "Open All" in the folder right-click menu opens the bookmarks directly inside the folder in background tabs, and asks first when there are 15 or more.
+- Undo for the last deletion, shown at the bottom of the panel for 30 seconds after deleting a bookmark, a folder, a duplicate, or empty folders. Items return to their old position, and folders keep their contents, colors, and icons. Chrome gives restored items a new creation date, so restored bookmarks appear in Recently Added.
+- "Copy URL" in the bookmark right-click menu.
+- Clicking the WideMark title returns to the bookmark list from any view and clears the search.
+
 ### Changed
+- Following the system theme is now the first choice ("System") in the Theme list instead of a checkbox that locked the list. Existing theme settings are kept.
+- The Expand/Collapse All button is highlighted while all folders are expanded, and its two icons are easier to tell apart.
+- Active toolbar buttons use a solid accent background, so they stand out in every theme.
 - Update dependencies, including the Vite and ws releases that fix known vulnerabilities in the development toolchain.
 
 ### Fixed
+- Highlight context menu items across the full width of the menu.
 - Open the context menu at the pointer when the UI zoom is not 100%, and keep it inside the panel.
 - Keep dialogs open while an input method (such as Chinese or Japanese) uses Enter or Escape to finish composing text.
 - Show an error dialog when Restore Defaults cannot clear the saved settings.

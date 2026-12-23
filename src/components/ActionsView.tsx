@@ -15,8 +15,10 @@ import { gatherAllBookmarks, runChunkedDuplicateScan, type DuplicateBookmark, ty
 import { removeFoldersSequentially, runMergePasses } from '../lib/cleanup.ts';
 import { handleBookmarkClick } from '../lib/bookmark-click.ts';
 import { formatNumber, t, tp } from '../lib/i18n.ts';
+import { readBookmarkSubTree } from '../lib/undo-delete.ts';
+import { currentFolderStyles, useUndoStore } from '../stores/undo.ts';
 import { withGlobalBookmarkMutation, withGlobalBookmarkRead } from '../lib/bookmark-mutation-lock.ts';
-import type { DuplicateGroup } from '../types.ts';
+import type { BookmarkNode, DuplicateGroup } from '../types.ts';
 import type { MessageKey } from '../lib/message-catalog.ts';
 
 const CHECK_MODES = {
@@ -115,6 +117,15 @@ export function ActionsView() {
     });
   };
 
+  // An undone deletion changes the duplicates on screen: check again.
+  const undoneCount = useUndoStore((s) => s.undoneCount);
+  const seenUndoneCount = useRef(undoneCount);
+  useEffect(() => {
+    if (seenUndoneCount.current === undoneCount) return;
+    seenUndoneCount.current = undoneCount;
+    if (results) startCheck(lastMode.current);
+  });
+
   const deleteDuplicate = async (item: DuplicateBookmark) => {
     if (item.unmodifiable) return;
     if (useOperationsStore.getState().bookmarkMutationBusy) return;
@@ -128,9 +139,22 @@ export function ActionsView() {
     if (!operations.tryBeginMutation()) return;
     let removed = false;
     try {
-      removed = await withGlobalBookmarkMutation(() => new Promise<boolean>((resolve) => {
-        chrome.bookmarks.remove(item.id, () => resolve(!chrome.runtime.lastError));
-      }));
+      removed = await withGlobalBookmarkMutation(async () => {
+        const node = await readBookmarkSubTree(item.id);
+        const ok = await new Promise<boolean>((resolve) => {
+          chrome.bookmarks.remove(item.id, () => resolve(!chrome.runtime.lastError));
+        });
+        if (ok) {
+          useUndoStore.getState().offer({
+            label: t('undo_deleted', node.title || node.url),
+            nodes: [node],
+            styles: new Map(),
+          });
+        }
+        return ok;
+      });
+    } catch {
+      removed = false;
     } finally {
       operations.finishMutation();
     }
@@ -175,10 +199,13 @@ export function ActionsView() {
         }
         const confirmedIds = new Set(empties.map((f) => f.id));
         const freshIds = findEmptyFolders(fresh).filter((f) => confirmedIds.has(f.id)).map((f) => f.id);
-        void withGlobalBookmarkMutation(() => new Promise<number>((resolve) => {
+        const styles = currentFolderStyles();
+        void withGlobalBookmarkMutation(() => new Promise<BookmarkNode[]>((resolve) => {
           removeFoldersSequentially(freshIds, batchDeps, resolve);
         })).then((removed) => {
-          operations.finishCleanup(tp('actions_removed_empty_one', 'actions_removed_empty_other', removed));
+          const label = tp('actions_removed_empty_one', 'actions_removed_empty_other', removed.length);
+          operations.finishCleanup(label);
+          if (removed.length > 0) useUndoStore.getState().offer({ label, nodes: removed, styles });
         }, () => operations.finishCleanup(t('common_error')));
       });
     });

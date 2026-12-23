@@ -49,6 +49,7 @@
 }
 
 .menu-separator {
+  flex: 0 0 auto;
   height: 1px;
   background-color: var(--border);
   margin: 4px 0;

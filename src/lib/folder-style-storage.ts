@@ -92,14 +92,11 @@ function chunkFolderStyles(records: FolderStyleRecord[]): Record<string, unknown
   return values;
 }
 
-export async function saveFolderStyleRecord(
-  existing: FolderStyleRecord | null | undefined,
-  identity: FolderIdentity,
-  style: FolderStyle
-): Promise<FolderStyleRecord | null> {
+async function updateFolderStyleRecords(
+  update: (current: FolderStyleRecord[]) => FolderStyleRecord[]
+): Promise<FolderStyleRecord[]> {
   const stored = await readFolderStyleStorage();
-  const current = recordsFromStorage(stored);
-  const next = replaceFolderStyle(current, existing, identity, style);
+  const next = update(recordsFromStorage(stored));
   const updates = chunkFolderStyles(next);
 
   await new Promise<void>((resolve, reject) => {
@@ -126,11 +123,31 @@ export async function saveFolderStyleRecord(
     });
   }
 
+  return next;
+}
+
+export async function saveFolderStyleRecord(
+  existing: FolderStyleRecord | null | undefined,
+  identity: FolderIdentity,
+  style: FolderStyle
+): Promise<FolderStyleRecord | null> {
+  const next = await updateFolderStyleRecords((current) => replaceFolderStyle(current, existing, identity, style));
   return next.find((record) =>
     record.dateAdded === identity.dateAdded
     && record.title === identity.title
     && JSON.stringify(record.path ?? []) === JSON.stringify(identity.path ?? [])
   ) ?? null;
+}
+
+/** Point existing records at the folders that replaced their originals, in one write. */
+export async function relinkFolderStyleRecords(
+  links: { record: FolderStyleRecord; identity: FolderIdentity }[]
+): Promise<void> {
+  if (links.length === 0) return;
+  await updateFolderStyleRecords((current) => links.reduce(
+    (records, { record, identity }) => replaceFolderStyle(records, record, identity, record),
+    current
+  ));
 }
 
 export async function clearFolderStyleRecords(): Promise<void> {

@@ -6,6 +6,7 @@ import { useContextMenuStore } from '../stores/contextMenu.ts';
 import { useModalStore } from '../stores/modal.ts';
 import { useOperationsStore } from '../stores/operations.ts';
 import { useBookmarksStore } from '../stores/bookmarks.ts';
+import { useUndoStore } from '../stores/undo.ts';
 import { useFolderStylesStore } from '../stores/folderStyles.ts';
 import { useSettingsStore, SETTINGS_DEFAULTS } from '../stores/settings.ts';
 import { loadFolderStyleRecords } from '../lib/folder-style-storage.ts';
@@ -30,9 +31,11 @@ beforeEach(() => {
   useOperationsStore.setState({ bookmarkMutationBusy: false, cleanupBusy: false, cleanupStatus: '' });
   useSettingsStore.setState({ ...SETTINGS_DEFAULTS });
   useBookmarksStore.setState({ tree: [] });
+  useUndoStore.getState().dismiss();
   useFolderStylesStore.setState({ styles: [] });
   vi.stubGlobal('chrome', {
     bookmarks: {
+      getSubTree: vi.fn((_id: string, cb: (nodes: BookmarkNode[]) => void) => cb([bookmark])),
       remove: vi.fn((_id: string, cb?: () => void) => cb?.()),
       removeTree: vi.fn((_id: string, cb?: () => void) => cb?.()),
       update: vi.fn((_id: string, _changes: object, cb?: () => void) => cb?.()),
@@ -134,6 +137,96 @@ describe('ContextMenu', () => {
       fireEvent.click(confirmBtn); // confirm button
     });
     await vi.waitFor(() => expect(chrome.bookmarks.remove).toHaveBeenCalledWith('b1', expect.any(Function)));
+  });
+
+  it('offers Undo after a deletion', async () => {
+    useContextMenuStore.getState().open(bookmark, 10, 10);
+    renderMenu();
+    fireEvent.click(screen.getByText('Delete'));
+    fireEvent.click(await screen.findByText('Delete'));
+    await waitFor(() => expect(useUndoStore.getState().entry).toMatchObject({ label: 'Deleted “GitHub”.', nodes: [bookmark] }));
+  });
+
+  describe('Copy URL', () => {
+    const writeText = vi.fn();
+
+    beforeEach(() => {
+      writeText.mockReset();
+      vi.stubGlobal('navigator', { clipboard: { writeText } });
+    });
+
+    it('copies the exact bookmark URL', async () => {
+      writeText.mockResolvedValue(undefined);
+      useContextMenuStore.getState().open(bookmark, 10, 10);
+      renderMenu();
+      await act(async () => {
+        fireEvent.click(screen.getByText('Copy URL'));
+      });
+      expect(writeText).toHaveBeenCalledExactlyOnceWith('https://github.com/');
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(useModalStore.getState().active).toBeNull();
+    });
+
+    it('reports a failed copy', async () => {
+      writeText.mockRejectedValue(new Error('Document is not focused.'));
+      useContextMenuStore.getState().open(bookmark, 10, 10);
+      renderMenu();
+      fireEvent.click(screen.getByText('Copy URL'));
+      expect(await screen.findByText('Could not copy the URL. Please try again.')).toBeInTheDocument();
+    });
+
+    it('is not offered for folders', () => {
+      useContextMenuStore.getState().open(folder, 10, 10);
+      renderMenu();
+      expect(screen.queryByText('Copy URL')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Open All', () => {
+    const folderWith = (count: number) => ({
+      id: 'f1',
+      title: 'Work',
+      children: [
+        ...Array.from({ length: count }, (_, i) => ({ id: `b${i}`, title: `B${i}`, url: `https://example.com/${i}` })),
+        { id: 'js', title: 'Bookmarklet', url: 'javascript:void 0' },
+        { id: 'sub', title: 'Sub', children: [{ id: 'deep', title: 'Deep', url: 'https://deep.example/' }] },
+      ],
+    }) as unknown as BookmarkNode;
+    const create = vi.fn();
+
+    beforeEach(() => {
+      create.mockReset();
+      vi.stubGlobal('chrome', { ...chrome, tabs: { create } });
+    });
+
+    it('opens the direct bookmarks of a small folder in order, in background tabs', () => {
+      useContextMenuStore.getState().open(folderWith(3), 10, 10);
+      renderMenu();
+      fireEvent.click(screen.getByText('Open All (3)'));
+      expect(create.mock.calls.map(([options]) => options)).toEqual(
+        [0, 1, 2].map((i) => ({ url: `https://example.com/${i}`, active: false }))
+      );
+    });
+
+    it.each([['Open', 15], ['Cancel', 0]])('asks before opening many tabs: %s opens %i', async (button, opened) => {
+      useContextMenuStore.getState().open(folderWith(15), 10, 10);
+      renderMenu();
+      fireEvent.click(screen.getByText('Open All (15)'));
+      expect(await screen.findByText('Open 15 bookmarks in background tabs?')).toBeInTheDocument();
+      expect(create).not.toHaveBeenCalled();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: button }));
+      });
+      expect(create).toHaveBeenCalledTimes(opened);
+    });
+
+    it('is hidden for bookmarks and folders without direct bookmarks', () => {
+      useContextMenuStore.getState().open(folder, 10, 10);
+      renderMenu();
+      expect(screen.queryByText(/Open All/)).not.toBeInTheDocument();
+      act(() => useContextMenuStore.getState().open(bookmark, 10, 10));
+      expect(screen.queryByText(/Open All/)).not.toBeInTheDocument();
+    });
   });
 
   it('keeps the menu inside the viewport', async () => {

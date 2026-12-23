@@ -53,6 +53,9 @@
   "common_merge": {
     "message": "병합"
   },
+  "common_open": {
+    "message": "열기"
+  },
   "common_default": {
     "message": "기본값"
   },
@@ -119,8 +122,8 @@
   "settings_theme": {
     "message": "테마"
   },
-  "settings_sync_theme": {
-    "message": "Chrome / 시스템 테마와 동기화"
+  "option_theme_system": {
+    "message": "시스템"
   },
   "settings_show_other": {
     "message": "기타 북마크 표시"
@@ -416,6 +419,15 @@
   "actions_merge_folders": {
     "message": "폴더 병합"
   },
+  "context_open_all": {
+    "message": "모두 열기"
+  },
+  "context_copy_url": {
+    "message": "URL 복사"
+  },
+  "context_copy_url_failed": {
+    "message": "URL을 복사할 수 없습니다. 다시 시도하세요."
+  },
   "context_add_bookmark": {
     "message": "북마크 추가"
   },
@@ -430,6 +442,15 @@
   },
   "context_folder_style": {
     "message": "폴더 스타일"
+  },
+  "context_open_all_message": {
+    "message": "북마크 $COUNT$개를 백그라운드 탭에서 열까요?",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "20"
+      }
+    }
   },
   "context_sort_message": {
     "message": "“$FOLDER$”의 내용을 가나다순(폴더 우선)으로 정렬하시겠습니까? 북마크 순서가 영구적으로 변경됩니다.",
@@ -469,6 +490,21 @@
         "example": "Work"
       }
     }
+  },
+  "undo_deleted": {
+    "message": "“$TITLE$” 삭제됨.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "프로젝트 문서"
+      }
+    }
+  },
+  "undo_action": {
+    "message": "실행 취소"
+  },
+  "undo_dismiss": {
+    "message": "닫기"
   },
   "modal_name": {
     "message": "이름"
@@ -560,11 +596,17 @@
   "help_organize_menu": {
     "message": "폴더나 북마크를 마우스 오른쪽 버튼으로 클릭하여 항목을 추가, 이름 변경, 편집 또는 삭제합니다."
   },
+  "help_organize_open_all": {
+    "message": "폴더를 마우스 오른쪽 버튼으로 클릭하고 “모두 열기”를 선택하면 폴더 바로 아래의 북마크가 백그라운드 탭에서 열립니다."
+  },
   "help_organize_sort": {
     "message": "폴더를 마우스 오른쪽 버튼으로 클릭하고 “이름순 정렬”을 선택하여 내용을 정렬합니다."
   },
   "help_organize_drag": {
     "message": "항목을 끌어서 순서를 바꾸거나 다른 폴더로 이동합니다."
+  },
+  "help_organize_undo": {
+    "message": "삭제 후 30초 이내에 패널 하단의 “실행 취소”를 선택하면 항목을 복원할 수 있습니다."
   },
   "help_organize_styles": {
     "message": "폴더 스타일 메타데이터는 Chrome Sync에 저장됩니다."

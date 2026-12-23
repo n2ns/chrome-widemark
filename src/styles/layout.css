@@ -14,6 +14,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  cursor: pointer;
 }
 
 .brand-row {
@@ -31,13 +40,6 @@
 .header-actions {
   display: flex;
   gap: 4px;
-}
-
-.brand h1 {
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  letter-spacing: 0;
 }
 
 .search-bar-container {
@@ -108,13 +110,17 @@
   color: var(--accent);
 }
 
-.action-icon-btn.active {
-  background-color: var(--accent-glow);
-  color: var(--accent);
-}
-
 .action-icon-btn:active {
   background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.action-icon-btn.active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.action-icon-btn.active:hover {
+  opacity: 0.92;
 }
 
 /* Main Content Area */
@@ -140,6 +146,54 @@
 
 .content::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
+}
+
+/* Undo bar shown after a deletion */
+.undo-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 16px;
+  background-color: var(--surface-variant);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+.undo-bar-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-bar button {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: var(--font-family);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.undo-bar button:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
+
+.undo-bar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.undo-bar .undo-bar-dismiss {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  font-weight: 400;
 }
 
 /* Footer styling */

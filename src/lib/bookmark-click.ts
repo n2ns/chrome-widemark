@@ -1,3 +1,8 @@
+import type { BookmarkNode } from '../types.ts';
+
+// Opening this many tabs at once asks for confirmation first.
+export const OPEN_ALL_CONFIRM_COUNT = 15;
+
 function swallowTabRejection(result: Promise<unknown> | void) {
   result?.catch?.(() => undefined);
 }
@@ -24,4 +29,14 @@ export function handleBookmarkClick(
   } else {
     swallowTabRejection(chrome.tabs.update({ url }));
   }
+}
+
+// URLs of the bookmarks directly inside a folder. Chrome refuses to open
+// javascript: bookmarklets in a new tab, so they are left out.
+export function folderUrls(folder: BookmarkNode): string[] {
+  return (folder.children ?? []).flatMap(({ url }) => (url && !/^javascript:/i.test(url) ? [url] : []));
+}
+
+export function openInBackgroundTabs(urls: string[]) {
+  for (const url of urls) swallowTabRejection(chrome.tabs.create({ url, active: false }));
 }

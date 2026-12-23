@@ -22,7 +22,7 @@ describe('removeFoldersSequentially', () => {
     const beginBatch = vi.fn();
     const endBatch = vi.fn();
 
-    const removed = await new Promise<number>((resolve) => {
+    const removed = await new Promise<BookmarkNode[]>((resolve) => {
       removeFoldersSequentially(['empty', 'became-nonempty'], { beginBatch, endBatch }, resolve);
     });
 
@@ -30,7 +30,7 @@ describe('removeFoldersSequentially', () => {
     expect(chrome.bookmarks.removeTree).not.toHaveBeenCalled();
     expect(beginBatch).toHaveBeenCalledTimes(1);
     expect(endBatch).toHaveBeenCalledTimes(1);
-    expect(removed).toBe(1);
+    expect(removed.map((node) => node.id)).toEqual(['empty']);
   });
 
   it.each(['unchanged', 'before revalidation', 'during deletion'] as const)(
@@ -66,11 +66,11 @@ describe('removeFoldersSequentially', () => {
       const beginBatch = vi.fn();
       const endBatch = vi.fn();
 
-      const removed = await new Promise<number>((resolve) => {
+      const removed = await new Promise<BookmarkNode[]>((resolve) => {
         removeFoldersSequentially(confirmedIds, { beginBatch, endBatch }, resolve);
       });
 
-      expect(removed).toBe(change === 'unchanged' ? 1 : 0);
+      expect(removed.map((node) => node.id)).toEqual(change === 'unchanged' ? ['10'] : []);
       expect(remove.mock.calls.map(([id]) => id)).toEqual(change === 'before revalidation' ? [] : ['11', '10']);
       expect(bar.children).toEqual(change === 'unchanged' ? [untouched] : [outer, untouched]);
       if (change === 'before revalidation') expect(outer.children).toContain(added);

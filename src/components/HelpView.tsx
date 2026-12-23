@@ -16,8 +16,10 @@ const HELP_SECTIONS: [MessageKey, MessageKey[]][] = [
     'help_organize',
     [
       'help_organize_menu',
+      'help_organize_open_all',
       'help_organize_sort',
       'help_organize_drag',
+      'help_organize_undo',
       'help_organize_styles',
     ],
   ],

@@ -45,21 +45,30 @@ afterEach(() => {
 });
 
 describe('SettingsView', () => {
-  it('changing the theme updates the store and persists it', () => {
+  it('picks a theme directly, which stops following the system theme', () => {
     render(<SettingsView />);
-    fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'dracula' } });
-    expect(useSettingsStore.getState().theme).toBe('dracula');
+    const select = screen.getByLabelText('Theme');
+    // default syncTheme is true
+    expect(select).toBeEnabled();
+    expect(select).toHaveDisplayValue('System');
+
+    fireEvent.change(select, { target: { value: 'dracula' } });
+    expect(select).toHaveDisplayValue('Graphite');
+    expect(useSettingsStore.getState()).toMatchObject({ theme: 'dracula', syncTheme: false });
     expect(chrome.storage.local.set).toHaveBeenCalledWith({ theme: 'dracula' });
+    expect(chrome.storage.local.set).toHaveBeenCalledWith({ syncTheme: false });
   });
 
-  it('the theme select is disabled while Sync Theme is on', () => {
+  it('follows the system theme again without storing it as a theme', () => {
+    useSettingsStore.setState({ theme: 'dracula', syncTheme: false });
     render(<SettingsView />);
-    // default syncTheme is true
-    expect(screen.getByLabelText('Theme')).toBeDisabled();
+    const select = screen.getByLabelText('Theme');
+    expect(select).toHaveDisplayValue('Graphite');
 
-    fireEvent.click(screen.getByLabelText('Sync with Chrome / System Theme'));
-    expect(useSettingsStore.getState().syncTheme).toBe(false);
-    expect(screen.getByLabelText('Theme')).toBeEnabled();
+    fireEvent.change(select, { target: { value: 'system' } });
+    expect(select).toHaveDisplayValue('System');
+    expect(useSettingsStore.getState()).toMatchObject({ theme: 'dracula', syncTheme: true });
+    expect(chrome.storage.local.set).toHaveBeenCalledExactlyOnceWith({ syncTheme: true });
   });
 
   it('toggling a display flag persists a boolean', () => {

@@ -11,7 +11,10 @@ import { withGlobalBookmarkMutation } from '../lib/bookmark-mutation-lock.ts';
 
 type SelectOption = { value: string; labelKey?: MessageKey; label?: string };
 
+// Not a stored theme: it stands for the syncTheme setting.
+const SYNC_THEME = 'system';
 const THEME_OPTIONS: SelectOption[] = [
+  { value: SYNC_THEME, labelKey: 'option_theme_system' },
   { value: 'light', labelKey: 'option_theme_light' },
   { value: 'dark', labelKey: 'option_theme_dark' },
   { value: 'one-dark-pro', labelKey: 'option_theme_blue_gray' },
@@ -49,20 +52,18 @@ function SelectRow({
   label,
   value,
   options,
-  disabled,
   onChange,
 }: {
   id: string;
   label: string;
   value: string;
   options: SelectOption[];
-  disabled?: boolean;
   onChange: (value: string) => void;
 }) {
   return (
     <div className="settings-group">
       <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.labelKey ? t(option.labelKey) : option.label}
@@ -105,6 +106,11 @@ export function SettingsView() {
   const s = useSettingsStore();
   const set = s.setSetting;
   const mutationBusy = useOperationsStore((state) => state.bookmarkMutationBusy);
+
+  const changeTheme = (value: string) => {
+    if (value !== SYNC_THEME) set('theme', value);
+    set('syncTheme', value === SYNC_THEME);
+  };
 
   const resetFolderStyles = async () => {
     const ok = await useModalStore.getState().showConfirmDialog({
@@ -152,8 +158,7 @@ export function SettingsView() {
   return (
     <div id="settings-view">
       <Card title={t('settings_display')}>
-        <SelectRow id="setting-theme" label={t('settings_theme')} value={s.theme} options={THEME_OPTIONS} disabled={s.syncTheme} onChange={(v) => set('theme', v)} />
-        <CheckboxRow id="setting-sync-theme" label={t('settings_sync_theme')} checked={s.syncTheme} onChange={(v) => set('syncTheme', v)} />
+        <SelectRow id="setting-theme" label={t('settings_theme')} value={s.syncTheme ? SYNC_THEME : s.theme} options={THEME_OPTIONS} onChange={changeTheme} />
         <CheckboxRow id="setting-show-other" label={t('settings_show_other')} checked={s.showOtherBookmarks} onChange={(v) => set('showOtherBookmarks', v)} />
         <CheckboxRow id="setting-show-recent" label={t('settings_show_recent')} checked={s.showRecent} onChange={(v) => set('showRecent', v)} />
         <SelectRow id="setting-font-size" label={t('settings_font_size')} value={s.fontSize} options={FONT_SIZE_OPTIONS} onChange={(v) => set('fontSize', v)} />

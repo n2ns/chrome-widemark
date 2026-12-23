@@ -8,11 +8,18 @@ import { useOperationsStore } from '../stores/operations.ts';
 import { computeSortedChildren, isPermanentFolder } from '../lib/bookmark-utils.ts';
 import { assignStylesToTree, collectFolderIdentities } from '../lib/folder-style-assignment.ts';
 import { loadFolderStyleRecords, saveFolderStyleRecord } from '../lib/folder-style-storage.ts';
-import { t } from '../lib/i18n.ts';
+import { formatNumber, t } from '../lib/i18n.ts';
 import { withGlobalBookmarkMutation } from '../lib/bookmark-mutation-lock.ts';
+import { folderUrls, OPEN_ALL_CONFIRM_COUNT, openInBackgroundTabs } from '../lib/bookmark-click.ts';
+import { readBookmarkSubTree } from '../lib/undo-delete.ts';
+import { currentFolderStyles, useUndoStore } from '../stores/undo.ts';
 import type { BookmarkNode } from '../types.ts';
 
 const ICON = {
+  copyUrl:
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+  openAll:
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
   addBookmark:
     '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path><line x1="12" y1="7" x2="12" y2="13"></line><line x1="9" y1="10" x2="15" y2="10"></line></svg>',
   addFolder:
@@ -142,6 +149,7 @@ export function ContextMenu() {
   const showEdit = !restricted && !mutationBusy;
   const showDelete = !restricted && !mutationBusy;
   const showFolderStyle = isFolder && !mutationBusy;
+  const openAllUrls = folderUrls(target);
 
   const openModal = useModalStore.getState().openCustomModal;
   const beginMutation = () => {
@@ -167,6 +175,31 @@ export function ContextMenu() {
         message: t('common_bookmark_error'),
       });
     }
+  };
+
+  const copyUrl = async () => {
+    close();
+    try {
+      await navigator.clipboard.writeText(target.url!);
+    } catch {
+      await useModalStore.getState().showInfoDialog({
+        title: t('common_error'),
+        message: t('context_copy_url_failed'),
+      });
+    }
+  };
+
+  const openAll = async () => {
+    close();
+    if (openAllUrls.length >= OPEN_ALL_CONFIRM_COUNT) {
+      const ok = await useModalStore.getState().showConfirmDialog({
+        title: t('context_open_all'),
+        message: t('context_open_all_message', formatNumber(openAllUrls.length)),
+        confirmLabel: t('common_open'),
+      });
+      if (!ok) return;
+    }
+    openInBackgroundTabs(openAllUrls);
   };
 
   const addBookmark = async () => {
@@ -268,10 +301,19 @@ export function ContextMenu() {
     if (!ok) return;
     const operations = beginMutation();
     if (!operations) return;
-    await runMenuMutation(operations, () => runBookmarkCall((done) => {
-      if (target.url) chrome.bookmarks.remove(target.id, done);
-      else chrome.bookmarks.removeTree(target.id, done);
-    }));
+    const styles = currentFolderStyles();
+    await runMenuMutation(operations, async () => {
+      const node = await readBookmarkSubTree(target.id);
+      await runBookmarkCall((done) => {
+        if (target.url) chrome.bookmarks.remove(target.id, done);
+        else chrome.bookmarks.removeTree(target.id, done);
+      });
+      useUndoStore.getState().offer({
+        label: t('undo_deleted', node.title || node.url || t('search_folder')),
+        nodes: [node],
+        styles,
+      });
+    });
   };
 
   const folderStyle = async () => {
@@ -330,10 +372,13 @@ export function ContextMenu() {
       role="menu"
       aria-label={target.title || t('common_bookmarks')}
       className="context-menu"
-      style={{ display: 'block', position: 'fixed', top: position.top, left: position.left }}
+      style={{ top: position.top, left: position.left }}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={onMenuKeyDown}
     >
+      {openAllUrls.length > 0 && <MenuItem svg={ICON.openAll} label={`${t('context_open_all')} (${formatNumber(openAllUrls.length)})`} onClick={openAll} />}
+      {!isFolder && <MenuItem svg={ICON.copyUrl} label={t('context_copy_url')} onClick={copyUrl} />}
+      {(!isFolder || openAllUrls.length > 0) && showAdd && <div className="menu-separator" />}
       {showAdd && <MenuItem svg={ICON.addBookmark} label={t('context_add_bookmark')} onClick={addBookmark} />}
       {showAdd && <MenuItem svg={ICON.addFolder} label={t('context_add_folder')} onClick={addFolder} />}
       {showSort && <MenuItem svg={ICON.sort} label={t('context_sort_by_name')} onClick={sort} />}

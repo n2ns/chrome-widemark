@@ -57,11 +57,6 @@
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
-.settings-group select:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .checkbox-group {
   flex-direction: row;
   align-items: center;
