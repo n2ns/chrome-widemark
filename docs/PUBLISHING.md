@@ -12,23 +12,41 @@ A compact bookmark manager in Chrome's side panel. Browse, search, organize, sty
 
 ### Long Description
 
-WideMark is a lightweight bookmark manager for Chrome's side panel. It keeps bookmarks visible beside the current tab, so users can browse, search, organize, and clean up their bookmarks without opening Chrome's full bookmark manager.
+This is the full text of the Description field. Paste it as is; the store shows it as plain text.
+
+```text
+WideMark is a lightweight bookmark manager for Chrome's side panel. It keeps your bookmarks visible beside the current tab, so you can browse, search, save links, organize, and clean up your bookmarks without opening Chrome's full bookmark manager.
 
 Key features:
 
-- Browse the full bookmark tree — Bookmarks Bar plus Other and Mobile Bookmarks — in a persistent Chrome side panel.
-- Search bookmarks with multiple keywords across titles and URLs, and find folders by name.
-- See folder paths in search results and use "Show in folder" to expand and focus the original location.
+- Browse your full bookmark tree — Bookmarks Bar plus Other and Mobile Bookmarks — in a persistent Chrome side panel.
+- Search with multiple keywords across bookmark titles and URLs, or find folders by name. Results show the folder path, and "Show in folder" takes you to the original location.
 - Open bookmarks in the current tab, a foreground tab, or a background tab (middle-click supported).
-- Create, edit, delete, reorder, sort, and move bookmarks.
-- Keyboard support: Alt+B opens the panel, arrow keys navigate, "/" focuses search.
-- Recently Added section at the top of the tree.
-- Customize folder colors and icons; their metadata is synced by Chrome Sync.
+- Open all bookmarks in a folder at once in background tabs. WideMark asks first when there are 15 or more.
+- Copy a bookmark's URL from the right-click menu.
+- Create, edit, delete, reorder, and move bookmarks.
+- Undo a deletion within 30 seconds. Folders come back with their contents, position, colors, and icons.
+- Sort a folder's contents by name from the right-click menu.
+- See a Recently Added section at the top of the tree.
+- Navigate with the keyboard: Alt+B opens the panel, arrow keys walk the tree, "/" focuses search.
+- Drag and drop bookmarks and folders to keep your structure tidy.
+- Drag webpage links into the side panel to save them as bookmarks.
+- Customize folder colors and icons, synced across your devices.
 - Adjust theme, font size, row spacing, and UI zoom.
-- Find duplicate bookmarks locally (exact URL or same domain) without visiting bookmarked websites.
-- Delete empty folders and merge same-named sibling folders locally.
+- Find duplicate bookmarks locally, by exact URL or by shared domain.
+- Clean up locally: delete empty folders and merge same-named sibling folders.
 
-WideMark keeps the permission model narrow. It uses Chrome bookmark, storage, side panel, and favicon APIs. It does not request website host permissions and does not scan web pages.
+Privacy-conscious by design:
+
+- No website host permissions.
+- No user data collection or tracking.
+- No fetching or visiting bookmarked websites.
+- No account required.
+- No data sent to our servers.
+- Searches, duplicate checks, and cleanup actions run locally in your browser. The only data WideMark itself syncs is folder styles (each styled folder's name, path, creation time, color, and icon), through your own Chrome Sync.
+
+WideMark focuses on one job: making Chrome bookmarks easier to use from a compact, practical side panel.
+```
 
 ## Permissions Explanation
 
@@ -54,9 +72,10 @@ Use [the hosted WideMark privacy policy](https://n2ns.com/projects/widemark/priv
 
 - Run `npm run package`.
 - Inspect the package with `unzip -l dist/widemark-v<version>.zip`.
-- Upload `dist/widemark-v<version>.zip` to the Chrome Web Store.
-- Fill the store listing fields from the draft above.
-- Capture Chrome Web Store screenshots.
+- Push the `v<version>` tag to upload the package and submit it for review (see the tag workflow below); do not upload the zip by hand.
+- The workflow does not change the store listing text or images. When features change, update the draft above, paste it into the Store listing tab of the Developer Dashboard, and submit the item again. A submission that is still pending review must be approved or [cancelled](https://developer.chrome.com/docs/webstore/cancel-review) before the listing can be edited.
+- The Description field is stored separately for each locale, and all 10 locales hold the same English text. Paste the new text into every locale (the language list at the top of the tab); changing the default one does not update the others. The screenshots are global and need replacing only once.
+- When the interface has changed, recapture the screenshots (see [store-assets/README.md](../store-assets/README.md)) and replace them in the Store listing tab, in file-name order.
 - Verify that the privacy policy URL under Privacy practices opens the current WideMark policy.
 - Complete the privacy practices form.
 - Verify the packaged extension contains only the generated runtime files: `manifest.json`, `src/`, `assets/`, `icons/`, `service-worker-loader.js`, and `_locales/`.

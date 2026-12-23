@@ -14,6 +14,7 @@
     "build:sync": "npm run build && ./scripts/sync-to-windows.sh",
     "package": "npm run check && npm test && npm run build && node scripts/package-extension.ts",
     "assets:store": "node scripts/generate-store-assets.ts",
+    "assets:screenshots": "npm run build && node scripts/capture-store-screenshots.ts",
     "test": "vitest run"
   },
   "author": "N2NS Lab (https://n2ns.com)",
